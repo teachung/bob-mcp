@@ -174,6 +174,50 @@
       box-shadow: 0 18px 48px rgba(0,0,0,0.45);
       display: none;
     }
+    #giContainer {
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+    #giControls {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 265px;
+      background: rgba(18, 21, 28, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--text);
+      backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 15;
+    }
+    #giControls.open { display: flex; }
+    #giControls .gi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    #giControls input[type="range"] {
+      width: 125px;
+      accent-color: var(--accent);
+    }
+    #giControls .gi-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    #giControls .gi-btns button {
+      padding: 5px 8px;
+      font-size: 11px;
+      flex: 1;
+    }
     .status-pill {
       position: absolute;
       top: 12px;
@@ -280,9 +324,58 @@
             alt="Bob 3D Model"
           ></model-viewer>
           <img id="renderImg" alt="Bob Rendered PNG" />
+          <div id="giContainer"></div>
+          <div id="giControls">
+            <div class="gi-row" style="font-weight:700;border-bottom:1px solid var(--border);padding-bottom:6px;">
+              <span>⚡ Lumen Real-Time GI</span>
+              <label style="font-weight:400;display:flex;align-items:center;gap:4px;cursor:pointer;">
+                <input id="giToggle" type="checkbox" checked /> 開啟 GI
+              </label>
+            </div>
+            <div class="gi-row">
+              <span>GI 反彈強度</span>
+              <input id="giStrength" type="range" min="0" max="3" step="0.05" value="1.15" />
+            </div>
+            <div class="gi-row">
+              <span>日照時間 (時)</span>
+              <input id="giHour" type="range" min="6.5" max="19.5" step="0.25" value="16.25" />
+            </div>
+            <div class="gi-row">
+              <span>陽光方位角</span>
+              <input id="giAzimuth" type="range" min="0" max="360" step="2" value="42" />
+            </div>
+            <div class="gi-row">
+              <span>太陽光強度</span>
+              <input id="giSunPower" type="range" min="0" max="8" step="0.1" value="3.2" />
+            </div>
+            <div class="gi-row">
+              <span>曝光 Exposure</span>
+              <input id="giExposure" type="range" min="0.4" max="2.2" step="0.05" value="1.05" />
+            </div>
+            <div class="gi-row">
+              <span>視圖模式</span>
+              <select id="giDebugView" style="padding:3px 6px;font-size:11px;">
+                <option value="0">完整 GI + 光暈</option>
+                <option value="3">純 GI 間接反彈</option>
+                <option value="2">多反彈 AO</option>
+                <option value="1">直接光 (無 GI)</option>
+              </select>
+            </div>
+            <div class="gi-row">
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+                <input id="giPcssToggle" type="checkbox" checked /> PCSS 軟陰影
+              </label>
+            </div>
+            <div class="gi-btns">
+              <button id="btnGiAddSpot">+ 室內嵌燈</button>
+              <button id="btnGiAddArea">+ 天花燈槽</button>
+              <button id="btnGiClearLights">清除燈具</button>
+            </div>
+          </div>
           <div id="statusPill" class="status-pill">待機中</div>
           <div class="view-switch">
             <button id="tab3d" class="active">3D 互動檢視</button>
+            <button id="tabGi">⚡ Real-Time GI</button>
             <button id="tabPng">PNG 算圖</button>
           </div>
         </div>
@@ -413,27 +506,91 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
     const btnDlStl = document.getElementById('btnDlStl');
     const btnShare = document.getElementById('btnShare');
     const tab3d = document.getElementById('tab3d');
+    const tabGi = document.getElementById('tabGi');
     const tabPng = document.getElementById('tabPng');
+    const giContainer = document.getElementById('giContainer');
+    const giControls = document.getElementById('giControls');
 
     let currentGlbUrl = null;
     let currentPngUrl = null;
     let currentAssets = null;
+    let currentViewMode = '3d';
+    let giViewport = null;
+    let giInitPromise = null;
 
-    function setViewMode(mode) {
+    async function ensureGiViewport() {
+      if (giViewport) return giViewport;
+      if (!giInitPromise) {
+        setStatus('初始化 Lumen Real-Time GI 引擎...');
+        giInitPromise = import('/gi-viewport.js')
+          .then((mod) => mod.createBobGIViewport(giContainer, (msg) => setStatus(msg, 'ok')))
+          .then((vp) => {
+            giViewport = vp;
+            document.getElementById('giToggle').onchange = (e) => vp.setSSGIEnabled(e.target.checked);
+            document.getElementById('giStrength').oninput = (e) => vp.setGIIntensity(e.target.value);
+            document.getElementById('giHour').oninput = (e) => vp.setTimeOfDay(e.target.value);
+            document.getElementById('giAzimuth').oninput = (e) => vp.setSunAzimuth(e.target.value);
+            document.getElementById('giSunPower').oninput = (e) => vp.setSunIntensity(e.target.value);
+            document.getElementById('giExposure').oninput = (e) => vp.setExposure(e.target.value);
+            document.getElementById('giPcssToggle').onchange = (e) => vp.setPCSSEnabled(e.target.checked);
+            document.getElementById('giDebugView').onchange = (e) => vp.setDebugView(e.target.value);
+            document.getElementById('btnGiAddSpot').onclick = () => {
+              const n = vp.addCeilingSpot();
+              setStatus(`已加入第 ${n} 盞室內嵌燈（IES + PCSS + GI）`, 'ok');
+            };
+            document.getElementById('btnGiAddArea').onclick = () => {
+              const n = vp.addCeilingArea();
+              setStatus(`已加入第 ${n} 條天花燈槽（LTC Area + GI）`, 'ok');
+            };
+            document.getElementById('btnGiClearLights').onclick = () => {
+              vp.clearLights();
+              setStatus('已清除自訂燈具', 'ok');
+            };
+            return vp;
+          })
+          .catch((err) => {
+            giInitPromise = null;
+            setStatus('Real-Time GI 初始化失敗', 'err');
+            consoleEl.textContent = String(err);
+            throw err;
+          });
+      }
+      return await giInitPromise;
+    }
+
+    async function setViewMode(mode) {
+      currentViewMode = mode;
+      tab3d.classList.toggle('active', mode === '3d');
+      tabGi.classList.toggle('active', mode === 'gi');
+      tabPng.classList.toggle('active', mode === 'png');
+
       if (mode === 'png' && currentPngUrl) {
+        giViewport?.setActive(false);
+        giContainer.style.display = 'none';
+        giControls.classList.remove('open');
         viewer.style.display = 'none';
         renderImg.style.display = 'block';
-        tabPng.classList.add('active');
-        tab3d.classList.remove('active');
+      } else if (mode === 'gi') {
+        viewer.style.display = 'none';
+        renderImg.style.display = 'none';
+        giContainer.style.display = 'block';
+        giControls.classList.add('open');
+        const vp = await ensureGiViewport();
+        vp.setActive(true);
+        if (currentGlbUrl && vp.getLastLoadedUrl() !== currentGlbUrl) {
+          await vp.loadGlbUrl(currentGlbUrl);
+        }
       } else {
+        giViewport?.setActive(false);
+        giContainer.style.display = 'none';
+        giControls.classList.remove('open');
         renderImg.style.display = 'none';
         viewer.style.display = 'block';
-        tab3d.classList.add('active');
-        tabPng.classList.remove('active');
       }
     }
-    tab3d.onclick = () => setViewMode('3d');
-    tabPng.onclick = () => setViewMode('png');
+    tab3d.onclick = () => { void setViewMode('3d'); };
+    tabGi.onclick = () => { void setViewMode('gi'); };
+    tabPng.onclick = () => { void setViewMode('png'); };
 
     function setStatus(text, kind = '') {
       statusPill.textContent = text;
@@ -487,7 +644,12 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
         currentGlbUrl = URL.createObjectURL(base64ToBlob(data.dataBase64, 'model/gltf-binary'));
         viewer.src = currentGlbUrl;
         btnDlGlb.disabled = false;
-        setViewMode('3d');
+        if (currentViewMode === 'gi') {
+          const vp = await ensureGiViewport();
+          await vp.loadGlbUrl(currentGlbUrl);
+        } else {
+          await setViewMode('3d');
+        }
         setStatus(`3D 就緒 (${(data.outputBytes / 1024).toFixed(1)} KB, ${data.elapsedMs} ms)`, 'ok');
         consoleEl.textContent = data.report || 'OK';
       } catch (e) {
