@@ -8,6 +8,7 @@ import { createProceduralSkyTexture } from './lighting/environment.js';
 import { analyzeRoomGeometry } from './lighting/roomAnalysis.js';
 import { SpotLightItem, AreaLightItem } from './lighting/lightRig.js';
 import { createMirrorShowcase } from './lighting/mirrors.js';
+import { applyProceduralBobTextures } from './lighting/proceduralTextures.js';
 import { reflector, vec3 } from 'three/tsl';
 
 export async function createBobGIViewport(container, onStatus) {
@@ -423,6 +424,7 @@ export async function createBobGIViewport(container, onStatus) {
       for (const m of mats) {
         if (!m) continue;
         m.shadowSide = THREE.DoubleSide;
+        applyProceduralBobTextures(obj, m);
         const isMetallic = (m.metalness ?? 0) > 0.35;
         const isGlossy = isMetallic || (m.roughness ?? 1) < 0.45;
         if (isMetallic) {
