@@ -24,8 +24,8 @@ export async function createBobGIViewport(container, onStatus) {
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(Math.max(container.clientWidth, 320), Math.max(container.clientHeight, 240));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -154,7 +154,7 @@ export async function createBobGIViewport(container, onStatus) {
     pipeline?.notifySceneChanged(4);
   }
 
-  // Unified Real-Time SSGI + SVGF Temporal + 5-Pass À-Trous + Bloom + TRAA/FXAA Pipeline
+  // Unified Real-Time SSGI + SSR Reflections + SVGF Temporal + 5-Pass À-Trous + Bloom + TRAA/FXAA
   const pipeline = createSSGIRenderPipeline({
     renderer,
     scene,
@@ -162,14 +162,17 @@ export async function createBobGIViewport(container, onStatus) {
     isWebGPUActive,
     initialParams: {
       ssgiEnabled: true,
+      ssrEnabled: true,
+      ssrStrength: 0.85,
+      ssrResolutionScale: 0.75,
       traaEnabled: true,
-      giIntensity: 1.15,
-      aoIntensity: 1.25,
+      giIntensity: 1.35,
+      aoIntensity: 1.45,
       radius: 4.5,
       thickness: 0.85,
-      sliceCount: 2,
-      stepCount: 8,
-      resolutionScale: 0.5,
+      sliceCount: 3,
+      stepCount: 10,
+      resolutionScale: 0.6,
     },
   });
 
@@ -225,13 +228,56 @@ export async function createBobGIViewport(container, onStatus) {
       const colM = args.match(/color\s*=\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)/);
       const power = powM ? Number(powM[1]) : 80;
       const color = colM ? new THREE.Color(Number(colM[1]), Number(colM[2]), Number(colM[3])) : new THREE.Color('#ffe6c2');
-      const pt = new THREE.PointLight(color, Math.min(Math.max(power * 0.045, 0.8), 12), 12, 2);
+      const pt = new THREE.PointLight(color, Math.min(Math.max(power * 0.055, 0.8), 14), 14, 2);
       pt.position.set(Number(atM[1]) * s + ox, Number(atM[3]) * s + oy, -Number(atM[2]) * s + oz);
       pt.castShadow = true;
-      pt.shadow.mapSize.set(512, 512);
-      pt.shadow.bias = -0.0005;
+      pt.shadow.mapSize.set(1024, 1024);
+      pt.shadow.bias = -0.0004;
+      pt.shadow.normalBias = 0.02;
       scene.add(pt);
       scriptLights.push(pt);
+    }
+
+    // Also parse Bob light("area", at=..., look=..., size=..., power=..., color=...) -> LTC RectAreaLight + soft SpotLight
+    const areaRegex = /light\s*\(\s*["']area["']([^)]*(?:\([^)]*\)[^)]*)*)\)/gi;
+    while ((m = areaRegex.exec(scriptText)) !== null) {
+      const args = m[1];
+      const atM = args.match(/at\s*=\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)/);
+      if (!atM) continue;
+      const lookM = args.match(/look\s*=\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)/);
+      const sizePairM = args.match(/size\s*=\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)/);
+      const sizeSingleM = args.match(/size\s*=\s*([-+]?\d*\.?\d+)/);
+      const powM = args.match(/power\s*=\s*([-+]?\d*\.?\d+)/);
+      const colM = args.match(/color\s*=\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)/);
+
+      const w = sizePairM ? Number(sizePairM[1]) * s : (sizeSingleM ? Number(sizeSingleM[1]) * s : 2.0 * s);
+      const h = sizePairM ? Number(sizePairM[2]) * s : w;
+      const power = powM ? Number(powM[1]) : 400;
+      const color = colM ? new THREE.Color(Number(colM[1]), Number(colM[2]), Number(colM[3])) : new THREE.Color('#fff4e4');
+
+      const pos = new THREE.Vector3(Number(atM[1]) * s + ox, Number(atM[3]) * s + oy, -Number(atM[2]) * s + oz);
+      const target = lookM
+        ? new THREE.Vector3(Number(lookM[1]) * s + ox, Number(lookM[3]) * s + oy, -Number(lookM[2]) * s + oz)
+        : new THREE.Vector3(ox, oy, oz);
+
+      const rect = new THREE.RectAreaLight(color, Math.min(Math.max(power * 0.008, 1.0), 12), Math.max(0.4, w), Math.max(0.4, h));
+      rect.position.copy(pos);
+      rect.lookAt(target);
+      scene.add(rect);
+      scriptLights.push(rect);
+
+      // Pair with a soft wide SpotLight for grounded PCSS shadow casting through windows
+      const fillSpot = new THREE.SpotLight(color, Math.min(Math.max(power * 0.04, 2.0), 32), 20, Math.PI * 0.42, 0.85, 1.5);
+      fillSpot.position.copy(pos);
+      fillSpot.target.position.copy(target);
+      fillSpot.castShadow = true;
+      fillSpot.shadow.mapSize.set(1024, 1024);
+      fillSpot.shadow.bias = -0.0004;
+      fillSpot.shadow.normalBias = 0.02;
+      fillSpot.shadow.radius = 3.5;
+      fillSpot.shadow.filterNode = pcss.spotFilterNode;
+      scene.add(fillSpot, fillSpot.target);
+      scriptLights.push(fillSpot, fillSpot.target);
     }
   }
 
@@ -392,6 +438,14 @@ export async function createBobGIViewport(container, onStatus) {
     },
     setSSGIEnabled(enabled) {
       pipeline.ssgiEnabledNode.value = enabled ? 1 : 0;
+      pipeline.notifySceneChanged(4);
+    },
+    setSSREnabled(enabled) {
+      pipeline.setSSREnabled(Boolean(enabled));
+      pipeline.notifySceneChanged(4);
+    },
+    setSSRStrength(val) {
+      pipeline.setSSRStrength(Number(val));
       pipeline.notifySceneChanged(4);
     },
     setGIIntensity(val) {

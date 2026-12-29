@@ -334,7 +334,11 @@
             </div>
             <div class="gi-row">
               <span>GI 反彈強度</span>
-              <input id="giStrength" type="range" min="0" max="3" step="0.05" value="1.15" />
+              <input id="giStrength" type="range" min="0" max="3" step="0.05" value="1.35" />
+            </div>
+            <div class="gi-row">
+              <span>SSR 鏡面反射</span>
+              <input id="giSsrStrength" type="range" min="0" max="1.4" step="0.05" value="0.85" />
             </div>
             <div class="gi-row">
               <span>日照時間 (時)</span>
@@ -364,6 +368,9 @@
             <div class="gi-row">
               <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
                 <input id="giPcssToggle" type="checkbox" checked /> PCSS 軟陰影
+              </label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+                <input id="giSsrToggle" type="checkbox" checked /> SSR 反射
               </label>
             </div>
             <div class="gi-btns">
@@ -529,6 +536,8 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
             giViewport = vp;
             document.getElementById('giToggle').onchange = (e) => vp.setSSGIEnabled(e.target.checked);
             document.getElementById('giStrength').oninput = (e) => vp.setGIIntensity(e.target.value);
+            document.getElementById('giSsrToggle').onchange = (e) => vp.setSSREnabled(e.target.checked);
+            document.getElementById('giSsrStrength').oninput = (e) => vp.setSSRStrength(e.target.value);
             document.getElementById('giHour').oninput = (e) => vp.setTimeOfDay(e.target.value);
             document.getElementById('giAzimuth').oninput = (e) => vp.setSunAzimuth(e.target.value);
             document.getElementById('giSunPower').oninput = (e) => vp.setSunIntensity(e.target.value);

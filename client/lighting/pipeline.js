@@ -16,6 +16,8 @@ import {
   normalView,
   diffuseColor,
   velocity,
+  metalness,
+  roughness,
   vec2,
   vec3,
   vec4,
@@ -42,6 +44,7 @@ import {
   renderOutput
 } from 'three/tsl';
 import { ssgi } from 'three/addons/tsl/display/SSGINode.js';
+import { ssr } from 'three/addons/tsl/display/SSRNode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
@@ -403,7 +406,8 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
       output,
       diffuseColor,
       normal: normalView,
-      velocity
+      velocity,
+      metalrough: vec2(metalness, roughness)
     })
   );
 
@@ -416,6 +420,7 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   const depthNode = scenePass.getTextureNode('depth');
   const velocityNode = scenePass.getTextureNode('velocity');
   const normalNode = scenePass.getTextureNode('normal');
+  const metalRoughNode = scenePass.getTextureNode('metalrough');
 
   // 1. Physically Calibrated Screen-Space Global Illumination Pass
   const giPass = ssgi(colorNode, depthNode, normalNode, camera);
@@ -516,22 +521,38 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   const denoisedGINode = giDenoise5.getTextureNode();
   const denoisedAONode = aoDenoise3.getTextureNode();
 
-  // 4. Uniforms for real-time interactive control & debug buffer inspection
+  // 4. Real-Time Screen-Space Glossy Reflections (SSR) for Wood, Marble, Ceramic & Metal
+  const ssrPass = ssr(colorNode, depthNode, normalNode, {
+    camera,
+    metalnessNode: metalRoughNode.x,
+    roughnessNode: metalRoughNode.y,
+    diffuseNode,
+    reflectNonMetals: true,
+    binaryRefine: true
+  });
+  ssrPass.resolutionScale = initialParams.ssrResolutionScale ?? 0.75;
+  if (ssrPass.maxDistance) ssrPass.maxDistance.value = 6.0;
+  if (ssrPass.thickness) ssrPass.thickness.value = 0.2;
+  if (ssrPass.opacity) ssrPass.opacity.value = 0.9;
+
+  // 5. Uniforms for real-time interactive control & debug buffer inspection
   const debugViewNode = uniform(0);
   const ssgiEnabledNode = uniform(initialParams.ssgiEnabled ? 1 : 0);
+  const ssrEnabledNode = uniform(initialParams.ssrEnabled === false ? 0 : 1);
+  const ssrStrengthNode = uniform(initialParams.ssrStrength ?? 0.85);
   // Three.js SSGINode defaults to giIntensity=10 internally; scaling post-denoise by 2.6x gives rich
   // physical wall/floor-to-ceiling bounce while keeping denoising completely clean!
   const giGainNode = uniform(initialParams.giIntensity * 2.6);
-  const bloomStrengthNode = uniform(0.05);
+  const bloomStrengthNode = uniform(0.06);
 
-  // 5. Energy-Conserving Multi-Bounce Colored AO & Smooth Indirect GI Composite
+  // 6. Energy-Conserving Multi-Bounce Colored AO + Smooth Indirect GI + Glossy SSR Composite
   const rawColor = colorNode.rgb;
   const albedo = diffuseNode.rgb;
   const aoScalar = denoisedAONode.a.clamp(0.0, 1.0);
   const giColor = denoisedGINode.rgb.mul(giGainNode);
 
   // Jimenez multi-bounce colored AO approximation
-  const multiBounceAO = vec3(aoScalar).add(albedo.mul(float(1.0).sub(aoScalar)).mul(0.30)).clamp(0.0, 1.0);
+  const multiBounceAO = vec3(aoScalar).add(albedo.mul(float(1.0).sub(aoScalar)).mul(0.32)).clamp(0.0, 1.0);
 
   // Preserve punch in direct sunlight pools while deepening shaded corners
   const directLuma = luminance(rawColor);
@@ -539,7 +560,12 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   const effectiveAO = mix(vec3(1.0), multiBounceAO, aoWeight);
 
   const indirectContribution = albedo.mul(giColor);
-  const ssgiLitRGB = rawColor.mul(effectiveAO).add(indirectContribution);
+  const ssgiBaseRGB = rawColor.mul(effectiveAO).add(indirectContribution);
+
+  // Blend glossy screen-space reflections (stronger on smooth wood/ceramic/metal, zero on rough plaster)
+  const smoothFactor = smoothstep(0.72, 0.12, metalRoughNode.y);
+  const ssrWeight = ssrPass.a.mul(smoothFactor).mul(ssrStrengthNode).mul(ssrEnabledNode).clamp(0.0, 0.9);
+  const ssgiLitRGB = mix(ssgiBaseRGB, ssrPass.rgb, ssrWeight);
 
   const rawColor4 = vec4(rawColor, colorNode.a);
   const ssgiLit4 = vec4(ssgiLitRGB, colorNode.a);
@@ -579,11 +605,20 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   return {
     renderPipeline,
     giPass,
+    ssrPass,
     bloomPass,
     debugViewNode,
     ssgiEnabledNode,
+    ssrEnabledNode,
+    ssrStrengthNode,
     giGainNode,
     bloomStrengthNode,
+    setSSREnabled(enabled) {
+      ssrEnabledNode.value = enabled ? 1 : 0;
+    },
+    setSSRStrength(val) {
+      ssrStrengthNode.value = Math.max(0, Math.min(1.5, Number(val) || 0));
+    },
     setTRAAEnabled(enabled) {
       isTRAA = enabled;
       giPass.useTemporalFiltering = true;
