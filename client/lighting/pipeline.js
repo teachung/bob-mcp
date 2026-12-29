@@ -521,18 +521,26 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   const denoisedGINode = giDenoise5.getTextureNode();
   const denoisedAONode = aoDenoise3.getTextureNode();
 
-  // 4. Real-Time Screen-Space Glossy Reflections (SSR) for Wood, Marble, Ceramic & Metal
+  // 4. Real-Time Screen-Space Glossy Reflections (SSR) with physical roughness-driven satin blur
+  // Boost dielectric blur mip so varnished wood floors & walnut tabletops have soft satin reflections
+  // instead of razor-sharp mirror reflections, while true metals stay crisp!
+  const ssrRoughness = mix(
+    clamp(roughnessNode.mul(1.65).add(0.18), 0.0, 1.0),
+    roughnessNode,
+    metalnessNode
+  );
   const ssrPass = ssr(colorNode, depthNode, normalNode, {
     camera,
     metalnessNode,
-    roughnessNode,
+    roughnessNode: ssrRoughness,
     diffuseNode,
     reflectNonMetals: true,
     binaryRefine: true
   });
+  ssrPass.blurQuality = 3;
   ssrPass.resolutionScale = initialParams.ssrResolutionScale ?? 0.75;
   if (ssrPass.maxDistance) ssrPass.maxDistance.value = 6.0;
-  if (ssrPass.thickness) ssrPass.thickness.value = 0.2;
+  if (ssrPass.thickness) ssrPass.thickness.value = 0.22;
   if (ssrPass.opacity) ssrPass.opacity.value = 0.9;
 
   // 5. Uniforms for real-time interactive control & debug buffer inspection
@@ -562,9 +570,15 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   const indirectContribution = albedo.mul(giColor);
   const ssgiBaseRGB = rawColor.mul(effectiveAO).add(indirectContribution);
 
-  // Blend glossy screen-space reflections (stronger on smooth wood/ceramic/metal, zero on rough plaster)
-  const smoothFactor = smoothstep(0.72, 0.12, roughnessNode);
-  const ssrWeight = ssrPass.a.mul(smoothFactor).mul(ssrStrengthNode).mul(ssrEnabledNode).clamp(0.0, 0.9);
+  // Physical Fresnel + dielectric energy conservation:
+  // Wood floors & tabletops (dielectric) get soft satin reflection (12%-34% grazing),
+  // while metals & mirrors keep strong reflection (up to 85%).
+  const ndotv = clamp(abs(normalNode.z), 0.0, 1.0);
+  const fresnel = pow(float(1.0).sub(ndotv), 4.0);
+  const dielectricReflect = mix(float(0.10), float(0.36), fresnel);
+  const materialReflect = mix(dielectricReflect, float(0.85), metalnessNode);
+  const smoothFactor = smoothstep(0.78, 0.10, roughnessNode);
+  const ssrWeight = ssrPass.a.mul(smoothFactor).mul(materialReflect).mul(ssrStrengthNode).mul(ssrEnabledNode).clamp(0.0, 0.85);
   const ssgiLitRGB = mix(ssgiBaseRGB, ssrPass.rgb, ssrWeight);
 
   const rawColor4 = vec4(rawColor, colorNode.a);
