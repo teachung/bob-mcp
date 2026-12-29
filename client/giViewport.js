@@ -187,16 +187,56 @@ export async function createBobGIViewport(container, onStatus) {
   const gltfLoader = new GLTFLoader();
   let modelRoot = null;
   let lastLoadedUrl = null;
+  let lastScriptText = '';
   let active = false;
   let rafId = 0;
+
+  function parseBobCamera(scriptText) {
+    if (!scriptText) return null;
+    const m = scriptText.match(
+      /camera\s*\(\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)\s*,\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)(?:[^)]*?fov\s*=\s*([-+]?\d*\.?\d+))?/i
+    );
+    if (!m) return null;
+    return {
+      at: [Number(m[1]), Number(m[2]), Number(m[3])],
+      look: [Number(m[4]), Number(m[5]), Number(m[6])],
+      fov: m[7] ? Number(m[7]) : 40,
+    };
+  }
+
+  function applyBobScriptCamera(scriptText) {
+    const parsed = parseBobCamera(scriptText);
+    if (!parsed || !modelRoot) return false;
+    const s = modelRoot.scale.x || 1;
+    const ox = modelRoot.position.x;
+    const oy = modelRoot.position.y;
+    const oz = modelRoot.position.z;
+    // Bob Z-up (x, y, z) -> glTF/Three.js Y-up (x, z, -y)
+    camera.position.set(
+      parsed.at[0] * s + ox,
+      parsed.at[2] * s + oy,
+      -parsed.at[1] * s + oz
+    );
+    controls.target.set(
+      parsed.look[0] * s + ox,
+      parsed.look[2] * s + oy,
+      -parsed.look[1] * s + oz
+    );
+    camera.fov = Math.min(Math.max(parsed.fov, 15), 90);
+    camera.updateProjectionMatrix();
+    controls.update();
+    pipeline.resetTemporalHistory();
+    return true;
+  }
 
   controls.addEventListener('change', () => {
     pipeline.notifySceneChanged(3);
   });
 
-  async function loadGlbUrl(blobUrl) {
+  async function loadGlbUrl(blobUrl, scriptText = '') {
     if (!blobUrl) return;
     lastLoadedUrl = blobUrl;
+    if (scriptText) lastScriptText = scriptText;
     report(`載入模型至 ${isWebGPUActive ? 'WebGPU' : 'WebGL2'} Real-Time GI 引擎...`);
 
     const gltf = await new Promise((resolve, reject) => {
@@ -250,11 +290,13 @@ export async function createBobGIViewport(container, onStatus) {
       };
     }
 
-    // Frame camera nicely on the loaded Bob model
-    const r = currentMetrics.sceneRadius;
-    camera.position.set(r * 1.45, currentMetrics.floorY + r * 1.15, r * 1.55);
-    controls.target.set(0, currentMetrics.floorY + currentMetrics.roomHeight * 0.35, 0);
-    controls.update();
+    // Frame camera: prefer exact Bob script camera() so SSGI matches Fast/Path-Traced 1:1
+    if (!applyBobScriptCamera(lastScriptText)) {
+      const r = currentMetrics.sceneRadius;
+      camera.position.set(r * 1.45, currentMetrics.floorY + r * 1.15, r * 1.55);
+      controls.target.set(0, currentMetrics.floorY + currentMetrics.roomHeight * 0.35, 0);
+      controls.update();
+    }
 
     updateSun();
     pipeline.resetTemporalHistory();
@@ -365,6 +407,10 @@ export async function createBobGIViewport(container, onStatus) {
       while (spotLights.length) spotLights.pop().dispose();
       while (areaLights.length) areaLights.pop().dispose();
       pipeline.notifySceneChanged(6);
+    },
+    syncScriptCamera(scriptText) {
+      if (scriptText) lastScriptText = scriptText;
+      return applyBobScriptCamera(lastScriptText);
     },
   };
 }

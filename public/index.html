@@ -367,6 +367,7 @@
               </label>
             </div>
             <div class="gi-btns">
+              <button id="btnGiSyncCam">🎯 同步腳本鏡頭</button>
               <button id="btnGiAddSpot">+ 室內嵌燈</button>
               <button id="btnGiAddArea">+ 天花燈槽</button>
               <button id="btnGiClearLights">清除燈具</button>
@@ -534,6 +535,10 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
             document.getElementById('giExposure').oninput = (e) => vp.setExposure(e.target.value);
             document.getElementById('giPcssToggle').onchange = (e) => vp.setPCSSEnabled(e.target.checked);
             document.getElementById('giDebugView').onchange = (e) => vp.setDebugView(e.target.value);
+            document.getElementById('btnGiSyncCam').onclick = () => {
+              const ok = vp.syncScriptCamera(editor.value);
+              setStatus(ok ? '已同步腳本 camera() 視角' : '腳本內未定義 camera()', ok ? 'ok' : '');
+            };
             document.getElementById('btnGiAddSpot').onclick = () => {
               const n = vp.addCeilingSpot();
               setStatus(`已加入第 ${n} 盞室內嵌燈（IES + PCSS + GI）`, 'ok');
@@ -578,7 +583,7 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
         const vp = await ensureGiViewport();
         vp.setActive(true);
         if (currentGlbUrl && vp.getLastLoadedUrl() !== currentGlbUrl) {
-          await vp.loadGlbUrl(currentGlbUrl);
+          await vp.loadGlbUrl(currentGlbUrl, editor.value);
         }
       } else {
         giViewport?.setActive(false);
@@ -646,7 +651,7 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
         btnDlGlb.disabled = false;
         if (currentViewMode === 'gi') {
           const vp = await ensureGiViewport();
-          await vp.loadGlbUrl(currentGlbUrl);
+          await vp.loadGlbUrl(currentGlbUrl, editor.value);
         } else {
           await setViewMode('3d');
         }
