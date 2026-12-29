@@ -375,6 +375,7 @@
             </div>
             <div class="gi-btns">
               <button id="btnGiSyncCam">🎯 同步腳本鏡頭</button>
+              <button id="btnGiMirror">🪞 真鏡面測試</button>
               <button id="btnGiAddSpot">+ 室內嵌燈</button>
               <button id="btnGiAddArea">+ 天花燈槽</button>
               <button id="btnGiClearLights">清除燈具</button>
@@ -547,6 +548,10 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
             document.getElementById('btnGiSyncCam').onclick = () => {
               const ok = vp.syncScriptCamera(editor.value);
               setStatus(ok ? '已同步腳本 camera() 視角' : '腳本內未定義 camera()', ok ? 'ok' : '');
+            };
+            document.getElementById('btnGiMirror').onclick = () => {
+              const on = vp.toggleMirrorShowcase();
+              setStatus(on ? '🪞 已開啟真鏡面（360° 鏡面波 + 平面牆鏡）' : '已隱藏鏡面測試物件', 'ok');
             };
             document.getElementById('btnGiAddSpot').onclick = () => {
               const n = vp.addCeilingSpot();

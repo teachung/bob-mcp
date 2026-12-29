@@ -7,6 +7,8 @@ import { createPCSSShadowController } from './lighting/pcssShadow.js';
 import { createProceduralSkyTexture } from './lighting/environment.js';
 import { analyzeRoomGeometry } from './lighting/roomAnalysis.js';
 import { SpotLightItem, AreaLightItem } from './lighting/lightRig.js';
+import { createMirrorShowcase } from './lighting/mirrors.js';
+import { reflector, vec3 } from 'three/tsl';
 
 export async function createBobGIViewport(container, onStatus) {
   const report = (msg) => {
@@ -199,8 +201,59 @@ export async function createBobGIViewport(container, onStatus) {
   let lastLoadedUrl = null;
   let lastScriptText = '';
   const scriptLights = [];
+  const planarMirrorMeshes = [];
+  let mirrorShowcase = null;
+  let mirrorShowcaseVisible = false;
   let active = false;
   let rafId = 0;
+
+  // Real-time 360° interior CubeCamera so brass, chrome, gold & glossy Bob objects reflect the real room!
+  const roomCubeRT = new THREE.CubeRenderTarget(256, {
+    type: THREE.HalfFloatType,
+    generateMipmaps: true,
+    minFilter: THREE.LinearMipmapLinearFilter,
+    magFilter: THREE.LinearFilter,
+  });
+  const roomCubeCamera = new THREE.CubeCamera(0.1, 45, roomCubeRT);
+  let roomCubeDirty = true;
+
+  function updateRoomCubeReflection() {
+    if (!roomCubeDirty || !modelRoot) return;
+    roomCubeDirty = false;
+
+    const cx = 0;
+    const cy = currentMetrics.floorY + currentMetrics.roomHeight * 0.42;
+    const cz = 0;
+    roomCubeCamera.position.set(cx, cy, cz);
+
+    const hidden = [];
+    for (const pm of planarMirrorMeshes) {
+      if (pm && pm.visible) {
+        pm.visible = false;
+        hidden.push(pm);
+      }
+    }
+    if (mirrorShowcase?.mirrorGroup?.visible) {
+      mirrorShowcase.mirrorGroup.visible = false;
+      hidden.push(mirrorShowcase.mirrorGroup);
+    }
+
+    const prevMRT = renderer.getMRT ? renderer.getMRT() : null;
+    const prevTarget = renderer.getRenderTarget ? renderer.getRenderTarget() : null;
+    const prevAutoClear = renderer.autoClear;
+    try {
+      if (renderer.setMRT) renderer.setMRT(null);
+      renderer.autoClear = true;
+      roomCubeCamera.update(renderer, scene);
+    } catch (err) {
+      console.warn('[BobGI] Room CubeCamera update skipped:', err);
+    } finally {
+      if (renderer.setMRT) renderer.setMRT(prevMRT);
+      if (renderer.setRenderTarget) renderer.setRenderTarget(prevTarget);
+      renderer.autoClear = prevAutoClear;
+      for (const obj of hidden) obj.visible = true;
+    }
+  }
 
   function clearScriptLights() {
     while (scriptLights.length) {
@@ -343,17 +396,41 @@ export async function createBobGIViewport(container, onStatus) {
     }
 
     modelRoot = gltf.scene;
+    planarMirrorMeshes.length = 0;
     modelRoot.traverse((obj) => {
       if (!obj.isMesh) return;
       obj.castShadow = true;
       obj.receiveShadow = true;
+
+      // Any Bob mesh named mirror* / *鏡* gets a true WebGPU TSL planar reflector!
+      const isNamedMirror = /mirror|鏡/i.test(obj.name || '');
+      if (isNamedMirror) {
+        const refl = reflector({ resolutionScale: 0.75, bounces: false });
+        const mirrorMat = new THREE.MeshStandardNodeMaterial({
+          color: 0x040505,
+          metalness: 1.0,
+          roughness: 0.015,
+        });
+        mirrorMat.emissiveNode = refl.rgb.mul(vec3(0.95, 0.96, 0.95));
+        obj.material = mirrorMat;
+        obj.add(refl.target);
+        obj.castShadow = false;
+        planarMirrorMeshes.push(obj);
+        return;
+      }
+
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const m of mats) {
         if (!m) continue;
         m.shadowSide = THREE.DoubleSide;
-        if ('envMapIntensity' in m) {
-          const isGlossy = (m.metalness ?? 0) > 0.25 || (m.roughness ?? 1) < 0.5;
-          m.envMapIntensity = isGlossy ? 1.25 : 0.32;
+        const isMetallic = (m.metalness ?? 0) > 0.35;
+        const isGlossy = isMetallic || (m.roughness ?? 1) < 0.45;
+        if (isMetallic) {
+          // True 360° real-time room reflection on chrome, brass, gold, steel!
+          m.envMap = roomCubeRT.texture;
+          m.envMapIntensity = 1.35;
+        } else if ('envMapIntensity' in m) {
+          m.envMapIntensity = isGlossy ? 1.1 : 0.32;
         }
         m.needsUpdate = true;
       }
@@ -394,8 +471,10 @@ export async function createBobGIViewport(container, onStatus) {
 
     updateSun();
     applyBobScriptLights(lastScriptText);
+    roomCubeDirty = true;
+    mirrorShowcase?.markDirty();
     pipeline.resetTemporalHistory();
-    report(`⚡ Real-Time GI 就緒 (${isWebGPUActive ? 'WebGPU' : 'WebGL2'} SSGI + PCSS)`);
+    report(`⚡ Real-Time GI 就緒 (${isWebGPUActive ? 'WebGPU' : 'WebGL2'} SSGI + SSR + 真鏡面)`);
   }
 
   function resize() {
@@ -416,6 +495,10 @@ export async function createBobGIViewport(container, onStatus) {
     if (!active) return;
     rafId = requestAnimationFrame(frameLoop);
     controls.update();
+    updateRoomCubeReflection();
+    if (mirrorShowcase && mirrorShowcaseVisible) {
+      mirrorShowcase.updateSphereReflection(renderer, scene);
+    }
     pipeline.renderPipeline.render();
   }
 
@@ -454,14 +537,20 @@ export async function createBobGIViewport(container, onStatus) {
     },
     setTimeOfDay(hour) {
       applySky(Number(hour));
+      roomCubeDirty = true;
+      mirrorShowcase?.markDirty();
     },
     setSunAzimuth(deg) {
       currentAzimuthDeg = Number(deg);
       updateSun();
+      roomCubeDirty = true;
+      mirrorShowcase?.markDirty();
     },
     setSunIntensity(val) {
       currentSunIntensity = Number(val);
       updateSun();
+      roomCubeDirty = true;
+      mirrorShowcase?.markDirty();
     },
     setExposure(val) {
       renderer.toneMappingExposure = Number(val);
@@ -509,7 +598,25 @@ export async function createBobGIViewport(container, onStatus) {
     clearLights() {
       while (spotLights.length) spotLights.pop().dispose();
       while (areaLights.length) areaLights.pop().dispose();
+      roomCubeDirty = true;
+      mirrorShowcase?.markDirty();
       pipeline.notifySceneChanged(6);
+    },
+    toggleMirrorShowcase() {
+      if (!mirrorShowcase) {
+        mirrorShowcase = createMirrorShowcase(currentMetrics);
+        // Place mirror ball & framed mirror neatly inside the room facing the camera
+        const fy = currentMetrics.floorY ?? -1.45;
+        mirrorShowcase.sphereGroup.position.set(0.85, fy, 0.55);
+        mirrorShowcase.mirrorGroup.position.set(1.55, fy + 1.35, -2.28);
+        mirrorShowcase.mirrorGroup.rotation.y = 0;
+        scene.add(mirrorShowcase.sphereGroup, mirrorShowcase.mirrorGroup);
+      }
+      mirrorShowcaseVisible = !mirrorShowcaseVisible;
+      mirrorShowcase.setVisible(mirrorShowcaseVisible);
+      roomCubeDirty = true;
+      pipeline.notifySceneChanged(6);
+      return mirrorShowcaseVisible;
     },
     syncScriptCamera(scriptText) {
       if (scriptText) lastScriptText = scriptText;
