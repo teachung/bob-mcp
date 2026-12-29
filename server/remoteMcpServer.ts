@@ -20,6 +20,12 @@ export {
   type BobExportFormat,
 } from './bobRunner.js';
 
+export {
+  convertCadToBob,
+  type ConvertCadOptions,
+  type ConvertCadResult,
+} from './cadToBob.js';
+
 export interface McpUserContext {
   uid: string;
   email?: string;

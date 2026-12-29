@@ -242,7 +242,7 @@ async function handleRemoteMcp(req: any, res: any) {
 }
 
 async function handleBobWebApi(req: any, res: any) {
-  const { listBobExamples, readBobExample, runBobEval, runBobRender, runBobSpec } = await getBundle();
+  const { listBobExamples, readBobExample, runBobEval, runBobRender, runBobSpec, convertCadToBob } = await getBundle();
   const pathOnly = String(req.url || '').split('?')[0];
   const op = String(req.query?.op || pathOnly.replace(/^\/api\/bob\/?/, '') || '').toLowerCase();
 
@@ -326,6 +326,27 @@ async function handleBobWebApi(req: any, res: any) {
       pngBytes: result.pngBytes,
       pngBase64: result.pngBuffer ? result.pngBuffer.toString('base64') : null,
     });
+  }
+
+  if (op === 'import-cad' && req.method === 'POST') {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    const filename = String(body.filename || 'drawing.dwg');
+    const dataBase64 = String(body.dataBase64 || '');
+    if (!dataBase64) {
+      return res.status(400).json({ ok: false, error: 'Missing CAD file dataBase64' });
+    }
+    const buffer = Buffer.from(dataBase64, 'base64');
+    const result = convertCadToBob({
+      filename,
+      buffer,
+      mode: body.mode === 'extrude-walls' ? 'extrude-walls' : 'underlay',
+      wallHeight: typeof body.wallHeight === 'number' ? body.wallHeight : undefined,
+      wallThickness: typeof body.wallThickness === 'number' ? body.wallThickness : undefined,
+      scale: typeof body.scale === 'number' && body.scale > 0 ? body.scale : undefined,
+      wallLayers: Array.isArray(body.wallLayers) ? body.wallLayers.map(String) : undefined,
+      maxSegments: typeof body.maxSegments === 'number' ? body.maxSegments : undefined,
+    });
+    return res.status(result.ok ? 200 : 422).json(result);
   }
 
   return res.status(404).json({ ok: false, error: `Unknown /api/bob op: ${op}` });

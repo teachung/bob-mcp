@@ -245,6 +245,7 @@
         <select id="exampleSelect" title="載入內建範例">
           <option value="">載入範例...</option>
         </select>
+        <button id="btnImportCad">匯入 DWG / DXF 底圖</button>
         <button id="btnBuild" class="primary">建置 3D 模型</button>
         <button id="btnRenderFast">快速算圖 (PNG)</button>
         <button id="btnRenderPath">光追預覽 (Preview)</button>
@@ -284,6 +285,53 @@
             <button id="tabPng">PNG 算圖</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cadModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>匯入 DWG / DXF 作為 3D 建模底圖</h3>
+      <p>上傳 <code>.dwg</code> 或 <code>.dxf</code> 圖檔，自動解析圖元座標與圖層，轉換成精準比例的 Bob <code>.pipe</code> 腳本。</p>
+
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;">
+        <label style="font-size:13px;color:var(--text);">
+          選擇圖檔（<code>.dwg</code> / <code>.dxf</code>）：
+          <input id="cadFileInput" type="file" accept=".dwg,.dxf" style="display:block;margin-top:6px;width:100%;color:var(--text);" />
+        </label>
+
+        <div class="row" style="margin-top:0;">
+          <label style="font-size:13px;flex:1;">
+            轉換模式：
+            <select id="cadModeSelect" style="width:100%;margin-top:4px;">
+              <option value="extrude-walls">自動拉高牆身 3D + 其餘圖層為 2D 底圖</option>
+              <option value="underlay">全部保留為 2D 平面底圖線框</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row" style="margin-top:0;">
+          <label style="font-size:13px;flex:1;">
+            牆身高度 (米)：
+            <input id="cadWallHeight" type="number" value="2.8" step="0.1" min="0.5" max="15" style="width:100%;margin-top:4px;padding:6px 8px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;" />
+          </label>
+          <label style="font-size:13px;flex:1;">
+            圖面單位：
+            <select id="cadScaleSelect" style="width:100%;margin-top:4px;">
+              <option value="auto">自動偵測（毫米 / 米）</option>
+              <option value="0.001">毫米 (mm → m)</option>
+              <option value="0.01">公分 (cm → m)</option>
+              <option value="1">米 (m)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="cadImportStatus" style="font-size:12px;color:var(--muted);min-height:18px;"></div>
+      </div>
+
+      <div class="row" style="justify-content:flex-end;margin-top:14px;">
+        <button id="btnCloseCad">取消</button>
+        <button id="btnDoImportCad" class="primary">轉換並建置 3D 底圖</button>
       </div>
     </div>
   </div>
@@ -510,6 +558,70 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
         buildModel();
       }
     });
+
+    // CAD Import Modal
+    const cadModal = document.getElementById('cadModal');
+    const cadFileInput = document.getElementById('cadFileInput');
+    const cadModeSelect = document.getElementById('cadModeSelect');
+    const cadWallHeight = document.getElementById('cadWallHeight');
+    const cadScaleSelect = document.getElementById('cadScaleSelect');
+    const cadImportStatus = document.getElementById('cadImportStatus');
+    const btnDoImportCad = document.getElementById('btnDoImportCad');
+
+    document.getElementById('btnImportCad').onclick = () => {
+      cadImportStatus.textContent = '';
+      cadModal.classList.add('open');
+    };
+    document.getElementById('btnCloseCad').onclick = () => cadModal.classList.remove('open');
+    cadModal.onclick = (e) => { if (e.target === cadModal) cadModal.classList.remove('open'); };
+
+    btnDoImportCad.onclick = async () => {
+      const file = cadFileInput.files?.[0];
+      if (!file) {
+        cadImportStatus.textContent = '請先選擇一個 .dwg 或 .dxf 檔案。';
+        return;
+      }
+      btnDoImportCad.disabled = true;
+      cadImportStatus.textContent = `正在解析 ${file.name}...`;
+      try {
+        const buf = new Uint8Array(await file.arrayBuffer());
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < buf.length; i += chunk) {
+          binary += String.fromCharCode(...buf.subarray(i, i + chunk));
+        }
+        const dataBase64 = btoa(binary);
+        const scaleVal = cadScaleSelect.value === 'auto' ? undefined : Number(cadScaleSelect.value);
+        const wallHeightVal = Number(cadWallHeight.value) || 2.8;
+
+        const res = await fetch('/api/bob/import-cad', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: file.name,
+            dataBase64,
+            mode: cadModeSelect.value,
+            wallHeight: wallHeightVal,
+            scale: scaleVal
+          })
+        });
+        const data = await res.json();
+        if (!data.ok || !data.script) {
+          cadImportStatus.textContent = data.error || '解析失敗';
+          return;
+        }
+        modelTitle.textContent = file.name.replace(/\.(dwg|dxf)$/i, '');
+        editor.value = data.script;
+        cadModal.classList.remove('open');
+        const s = data.stats;
+        setStatus(`已匯入 ${file.name} (${s.widthM}m × ${s.depthM}m, ${s.emittedSegments} 段)`, 'ok');
+        await buildModel();
+      } catch (e) {
+        cadImportStatus.textContent = '匯入失敗：' + String(e);
+      } finally {
+        btnDoImportCad.disabled = false;
+      }
+    };
 
     // MCP Modal
     const mcpModal = document.getElementById('mcpModal');
