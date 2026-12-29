@@ -59,11 +59,13 @@ export async function createBobGIViewport(container, onStatus) {
     contactSharpness: 0.75,
   });
 
-  // Procedural Time-of-Day Architectural Sky + IBL
+  // Procedural Time-of-Day Architectural Sky + PMREM Glossy Reflections IBL
+  const pmrem = new THREE.PMREMGenerator(renderer);
   let skyTex = null;
+  let envRT = null;
   let currentHour = 16.2;
-  let currentAzimuthDeg = 42;
-  let currentSunIntensity = 3.2;
+  let currentAzimuthDeg = 18;
+  let currentSunIntensity = 4.5;
 
   function applySky(hour) {
     currentHour = hour;
@@ -71,11 +73,16 @@ export async function createBobGIViewport(container, onStatus) {
     nextTex.mapping = THREE.EquirectangularReflectionMapping;
     nextTex.colorSpace = THREE.SRGBColorSpace;
     nextTex.needsUpdate = true;
+
+    const nextEnvRT = pmrem.fromEquirectangular(nextTex);
     scene.background = nextTex;
-    scene.environment = nextTex;
-    scene.environmentIntensity = hour >= 18.5 ? 0.35 : 0.65;
+    scene.environment = nextEnvRT.texture;
+    scene.environmentIntensity = hour >= 18.5 ? 0.14 : 0.28;
+
     if (skyTex) skyTex.dispose();
+    if (envRT) envRT.dispose();
     skyTex = nextTex;
+    envRT = nextEnvRT;
     updateSun();
   }
 
@@ -83,14 +90,14 @@ export async function createBobGIViewport(container, onStatus) {
   const sunLight = new THREE.DirectionalLight('#fff1d6', currentSunIntensity);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
-  sunLight.shadow.bias = -0.0003;
-  sunLight.shadow.normalBias = 0.025;
-  sunLight.shadow.radius = 3.0;
+  sunLight.shadow.bias = -0.0004;
+  sunLight.shadow.normalBias = 0.018;
+  sunLight.shadow.radius = 2.5;
   sunLight.shadow.filterNode = pcss.sunFilterNode;
   scene.add(sunLight, sunLight.target);
 
-  // Subtle hemisphere fill so unlit interiors remain legible while GI converges
-  const hemiLight = new THREE.HemisphereLight('#bfd8ff', '#5c4e42', 0.28);
+  // Subtle hemisphere fill (kept low so direct sun pools, PCSS shadows, and SSGI color bleed pop!)
+  const hemiLight = new THREE.HemisphereLight('#bfd8ff', '#4a3d32', 0.08);
   scene.add(hemiLight);
 
   let currentMetrics = {
@@ -188,8 +195,45 @@ export async function createBobGIViewport(container, onStatus) {
   let modelRoot = null;
   let lastLoadedUrl = null;
   let lastScriptText = '';
+  const scriptLights = [];
   let active = false;
   let rafId = 0;
+
+  function clearScriptLights() {
+    while (scriptLights.length) {
+      const l = scriptLights.pop();
+      scene.remove(l);
+      l.dispose?.();
+    }
+  }
+
+  function applyBobScriptLights(scriptText) {
+    clearScriptLights();
+    if (!scriptText || !modelRoot) return;
+    const s = modelRoot.scale.x || 1;
+    const ox = modelRoot.position.x;
+    const oy = modelRoot.position.y;
+    const oz = modelRoot.position.z;
+
+    const pointRegex = /light\s*\(\s*["']point["']([^)]*)\)/gi;
+    let m;
+    while ((m = pointRegex.exec(scriptText)) !== null) {
+      const args = m[1];
+      const atM = args.match(/at\s*=\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)/);
+      if (!atM) continue;
+      const powM = args.match(/power\s*=\s*([-+]?\d*\.?\d+)/);
+      const colM = args.match(/color\s*=\s*\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)/);
+      const power = powM ? Number(powM[1]) : 80;
+      const color = colM ? new THREE.Color(Number(colM[1]), Number(colM[2]), Number(colM[3])) : new THREE.Color('#ffe6c2');
+      const pt = new THREE.PointLight(color, Math.min(Math.max(power * 0.045, 0.8), 12), 12, 2);
+      pt.position.set(Number(atM[1]) * s + ox, Number(atM[3]) * s + oy, -Number(atM[2]) * s + oz);
+      pt.castShadow = true;
+      pt.shadow.mapSize.set(512, 512);
+      pt.shadow.bias = -0.0005;
+      scene.add(pt);
+      scriptLights.push(pt);
+    }
+  }
 
   function parseBobCamera(scriptText) {
     if (!scriptText) return null;
@@ -259,9 +303,13 @@ export async function createBobGIViewport(container, onStatus) {
       obj.receiveShadow = true;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const m of mats) {
-        if (m && 'envMapIntensity' in m) {
-          m.envMapIntensity = 0.85;
+        if (!m) continue;
+        m.shadowSide = THREE.DoubleSide;
+        if ('envMapIntensity' in m) {
+          const isGlossy = (m.metalness ?? 0) > 0.25 || (m.roughness ?? 1) < 0.5;
+          m.envMapIntensity = isGlossy ? 1.25 : 0.32;
         }
+        m.needsUpdate = true;
       }
     });
 
@@ -299,6 +347,7 @@ export async function createBobGIViewport(container, onStatus) {
     }
 
     updateSun();
+    applyBobScriptLights(lastScriptText);
     pipeline.resetTemporalHistory();
     report(`⚡ Real-Time GI 就緒 (${isWebGPUActive ? 'WebGPU' : 'WebGL2'} SSGI + PCSS)`);
   }
