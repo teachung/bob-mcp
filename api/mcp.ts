@@ -283,6 +283,7 @@ async function handleBobWebApi(req: any, res: any) {
       format,
       scene: body.scene !== false,
       merge: Boolean(body.merge),
+      assets: body.assets && typeof body.assets === 'object' ? body.assets : undefined,
     });
 
     if (body.download === true && result.ok && result.outputBuffer) {
@@ -317,6 +318,7 @@ async function handleBobWebApi(req: any, res: any) {
       fast: body.fast !== false,
       preview: Boolean(body.preview),
       spp: typeof body.spp === 'number' ? body.spp : undefined,
+      assets: body.assets && typeof body.assets === 'object' ? body.assets : undefined,
     });
 
     return res.status(result.ok ? 200 : 422).json({

@@ -111,6 +111,17 @@ function cleanupTempWorkDir(dir) {
   } catch {
   }
 }
+function writeAssetsToDir(dir, assets) {
+  if (!assets || typeof assets !== "object") return;
+  for (const [rawName, b64] of Object.entries(assets)) {
+    if (typeof b64 !== "string" || !b64) continue;
+    const safeName = path.basename(rawName).replace(/[^a-zA-Z0-9._-]/g, "_");
+    if (!/\.(png|jpg|jpeg|obj)$/i.test(safeName)) continue;
+    const buf = Buffer.from(b64, "base64");
+    if (buf.length > 6 * 1024 * 1024) continue;
+    fs.writeFileSync(path.join(dir, safeName), buf);
+  }
+}
 async function runBobSpec(topic) {
   const workDir = makeTempWorkDir();
   try {
@@ -127,6 +138,7 @@ async function runBobEval(script, opts = {}) {
   const workDir = makeTempWorkDir();
   const outFile = path.join(workDir, `model.${format}`);
   try {
+    writeAssetsToDir(workDir, opts.assets);
     const argv = ["eval", "--out", outFile];
     if (opts.scene !== false && format === "glb") {
       argv.push("--scene");
@@ -163,6 +175,7 @@ async function runBobRender(script, opts = {}) {
   const workDir = makeTempWorkDir();
   const outFile = path.join(workDir, "render.png");
   try {
+    writeAssetsToDir(workDir, opts.assets);
     const argv = ["eval", "--json", "--render", outFile];
     const size = String(opts.size || "512x384").trim();
     if (/^\d{2,4}x\d{2,4}$/.test(size)) {

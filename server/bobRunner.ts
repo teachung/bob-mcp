@@ -139,6 +139,18 @@ function cleanupTempWorkDir(dir: string) {
   }
 }
 
+function writeAssetsToDir(dir: string, assets?: Record<string, string>) {
+  if (!assets || typeof assets !== 'object') return;
+  for (const [rawName, b64] of Object.entries(assets)) {
+    if (typeof b64 !== 'string' || !b64) continue;
+    const safeName = path.basename(rawName).replace(/[^a-zA-Z0-9._-]/g, '_');
+    if (!/\.(png|jpg|jpeg|obj)$/i.test(safeName)) continue;
+    const buf = Buffer.from(b64, 'base64');
+    if (buf.length > 6 * 1024 * 1024) continue;
+    fs.writeFileSync(path.join(dir, safeName), buf);
+  }
+}
+
 export async function runBobSpec(topic?: string): Promise<{ ok: boolean; text: string; elapsedMs: number }> {
   const workDir = makeTempWorkDir();
   try {
@@ -170,12 +182,19 @@ export interface BobEvalResult {
 
 export async function runBobEval(
   script: string,
-  opts: { format?: BobExportFormat; scene?: boolean; merge?: boolean; timeoutMs?: number } = {}
+  opts: {
+    format?: BobExportFormat;
+    scene?: boolean;
+    merge?: boolean;
+    timeoutMs?: number;
+    assets?: Record<string, string>;
+  } = {}
 ): Promise<BobEvalResult> {
   const format: BobExportFormat = opts.format || 'glb';
   const workDir = makeTempWorkDir();
   const outFile = path.join(workDir, `model.${format}`);
   try {
+    writeAssetsToDir(workDir, opts.assets);
     const argv = ['eval', '--out', outFile];
     if (opts.scene !== false && format === 'glb') {
       argv.push('--scene');
@@ -231,11 +250,19 @@ export interface BobRenderResult {
 
 export async function runBobRender(
   script: string,
-  opts: { size?: string; spp?: number; fast?: boolean; preview?: boolean; timeoutMs?: number } = {}
+  opts: {
+    size?: string;
+    spp?: number;
+    fast?: boolean;
+    preview?: boolean;
+    timeoutMs?: number;
+    assets?: Record<string, string>;
+  } = {}
 ): Promise<BobRenderResult> {
   const workDir = makeTempWorkDir();
   const outFile = path.join(workDir, 'render.png');
   try {
+    writeAssetsToDir(workDir, opts.assets);
     const argv = ['eval', '--json', '--render', outFile];
     const size = String(opts.size || '512x384').trim();
     if (/^\d{2,4}x\d{2,4}$/.test(size)) {
