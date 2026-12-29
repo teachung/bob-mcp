@@ -167,6 +167,7 @@ export async function createBobGIViewport(container, onStatus) {
       ssgiEnabled: true,
       ssrEnabled: true,
       ssrStrength: 0.85,
+      ssrBlur: 0.78,
       ssrResolutionScale: 0.75,
       traaEnabled: true,
       giIntensity: 1.35,
@@ -531,6 +532,10 @@ export async function createBobGIViewport(container, onStatus) {
     },
     setSSRStrength(val) {
       pipeline.setSSRStrength(Number(val));
+      pipeline.notifySceneChanged(4);
+    },
+    setSSRBlur(val) {
+      pipeline.setSSRBlur(Number(val));
       pipeline.notifySceneChanged(4);
     },
     setGIIntensity(val) {

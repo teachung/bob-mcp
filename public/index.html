@@ -341,6 +341,10 @@
               <input id="giSsrStrength" type="range" min="0" max="1.4" step="0.05" value="0.85" />
             </div>
             <div class="gi-row">
+              <span>反光柔霧 Blur</span>
+              <input id="giSsrBlur" type="range" min="0" max="1" step="0.05" value="0.78" />
+            </div>
+            <div class="gi-row">
               <span>日照時間 (時)</span>
               <input id="giHour" type="range" min="6.5" max="19.5" step="0.25" value="16.25" />
             </div>
@@ -539,6 +543,7 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
             document.getElementById('giStrength').oninput = (e) => vp.setGIIntensity(e.target.value);
             document.getElementById('giSsrToggle').onchange = (e) => vp.setSSREnabled(e.target.checked);
             document.getElementById('giSsrStrength').oninput = (e) => vp.setSSRStrength(e.target.value);
+            document.getElementById('giSsrBlur').oninput = (e) => vp.setSSRBlur(e.target.value);
             document.getElementById('giHour').oninput = (e) => vp.setTimeOfDay(e.target.value);
             document.getElementById('giAzimuth').oninput = (e) => vp.setSunAzimuth(e.target.value);
             document.getElementById('giSunPower').oninput = (e) => vp.setSunIntensity(e.target.value);

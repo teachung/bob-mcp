@@ -45,6 +45,7 @@ import {
 } from 'three/tsl';
 import { ssgi } from 'three/addons/tsl/display/SSGINode.js';
 import { ssr } from 'three/addons/tsl/display/SSRNode.js';
+import { premultipliedGaussianBlur } from 'three/addons/tsl/display/GaussianBlurNode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
@@ -543,11 +544,16 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   if (ssrPass.thickness) ssrPass.thickness.value = 0.22;
   if (ssrPass.opacity) ssrPass.opacity.value = 0.9;
 
+  // 2-Pass wide Premultiplied Gaussian Blur on SSR so wood floors & tabletops get true silky satin-blur sheen!
+  const ssrSoftBlur = premultipliedGaussianBlur(ssrPass, vec2(2.4, 2.4), 4);
+  const ssrWideBlur = premultipliedGaussianBlur(ssrSoftBlur, vec2(4.2, 4.2), 5);
+
   // 5. Uniforms for real-time interactive control & debug buffer inspection
   const debugViewNode = uniform(0);
   const ssgiEnabledNode = uniform(initialParams.ssgiEnabled ? 1 : 0);
   const ssrEnabledNode = uniform(initialParams.ssrEnabled === false ? 0 : 1);
   const ssrStrengthNode = uniform(initialParams.ssrStrength ?? 0.85);
+  const ssrBlurNode = uniform(initialParams.ssrBlur ?? 0.75);
   // Three.js SSGINode defaults to giIntensity=10 internally; scaling post-denoise by 2.6x gives rich
   // physical wall/floor-to-ceiling bounce while keeping denoising completely clean!
   const giGainNode = uniform(initialParams.giIntensity * 2.6);
@@ -570,16 +576,21 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   const indirectContribution = albedo.mul(giColor);
   const ssgiBaseRGB = rawColor.mul(effectiveAO).add(indirectContribution);
 
+  // Blend between sharp SSR (metals / low blur) and 2-pass wide Gaussian-blurred satin SSR (wood floors / tabletops)
+  const blurTier = mix(ssrSoftBlur, ssrWideBlur, clamp(roughnessNode.mul(1.8), 0.0, 1.0));
+  const dielectricBlurWeight = clamp(ssrBlurNode.mul(float(1.0).sub(metalnessNode.mul(0.85))), 0.0, 1.0);
+  const finalSsrSample = mix(ssrPass, blurTier, dielectricBlurWeight);
+
   // Physical Fresnel + dielectric energy conservation:
-  // Wood floors & tabletops (dielectric) get soft satin reflection (12%-34% grazing),
+  // Wood floors & tabletops (dielectric) get soft satin reflection (10%-34% grazing),
   // while metals & mirrors keep strong reflection (up to 85%).
   const ndotv = clamp(abs(normalNode.z), 0.0, 1.0);
   const fresnel = pow(float(1.0).sub(ndotv), 4.0);
   const dielectricReflect = mix(float(0.10), float(0.36), fresnel);
   const materialReflect = mix(dielectricReflect, float(0.85), metalnessNode);
   const smoothFactor = smoothstep(0.78, 0.10, roughnessNode);
-  const ssrWeight = ssrPass.a.mul(smoothFactor).mul(materialReflect).mul(ssrStrengthNode).mul(ssrEnabledNode).clamp(0.0, 0.85);
-  const ssgiLitRGB = mix(ssgiBaseRGB, ssrPass.rgb, ssrWeight);
+  const ssrWeight = finalSsrSample.a.mul(smoothFactor).mul(materialReflect).mul(ssrStrengthNode).mul(ssrEnabledNode).clamp(0.0, 0.85);
+  const ssgiLitRGB = mix(ssgiBaseRGB, finalSsrSample.rgb, ssrWeight);
 
   const rawColor4 = vec4(rawColor, colorNode.a);
   const ssgiLit4 = vec4(ssgiLitRGB, colorNode.a);
@@ -632,6 +643,9 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
     },
     setSSRStrength(val) {
       ssrStrengthNode.value = Math.max(0, Math.min(1.5, Number(val) || 0));
+    },
+    setSSRBlur(val) {
+      ssrBlurNode.value = Math.max(0, Math.min(1.0, Number(val) || 0));
     },
     setTRAAEnabled(enabled) {
       isTRAA = enabled;
