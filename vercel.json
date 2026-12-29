@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "functions": {
+    "api/mcp.ts": {
+      "includeFiles": "{dist/bob-linux-x86_64,examples/*.pipe,server/remoteMcpBundle.mjs}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/mcp-auth", "destination": "/api/mcp?mcpAction=auth" },
+    { "source": "/api/mcp", "destination": "/api/mcp?mcpAction=mcp" },
+    { "source": "/api/mcp/:token", "destination": "/api/mcp?mcpAction=mcp&key=:token" },
+    { "source": "/api/bob/:op", "destination": "/api/mcp?mcpAction=bob&op=:op" },
+    { "source": "/api/bob", "destination": "/api/mcp?mcpAction=bob" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

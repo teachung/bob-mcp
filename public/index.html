@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bob 3D Studio & Remote MCP</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f242e;
+      --border: #2c3342;
+      --text: #eef1f7;
+      --muted: #9aa4b8;
+      --accent: #4f8cff;
+      --accent-hover: #3b78f0;
+      --ok: #34d399;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(79, 140, 255, 0.18);
+      color: #9dc0ff;
+      border: 1px solid rgba(79, 140, 255, 0.35);
+      font-weight: 600;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled), select:hover {
+      border-color: #4b556b;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(320px, 440px) 1fr;
+      min-height: 0;
+    }
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 45% 55%;
+      }
+    }
+    .left {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      min-height: 0;
+    }
+    .pane-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    textarea#editor {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      resize: none;
+      padding: 12px;
+      background: #12151c;
+      color: #e6edf7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+      tab-size: 2;
+    }
+    .console {
+      height: 150px;
+      border-top: 1px solid var(--border);
+      background: #0d1016;
+      padding: 10px 12px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .console.ok { color: var(--ok); }
+    .console.err { color: var(--err); }
+    .right {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: radial-gradient(circle at 50% 35%, #222838 0%, #10131a 75%);
+    }
+    .stage {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+    }
+    #renderImg {
+      max-width: 96%;
+      max-height: 96%;
+      border-radius: 10px;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+      display: none;
+    }
+    .status-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 17, 21, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--text);
+      backdrop-filter: blur(8px);
+    }
+    .view-switch {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+    }
+    .view-switch button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(540px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 16px; }
+    .modal p { margin: 6px 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .code-box {
+      background: #0d1016;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      color: #d6e4ff;
+      margin: 8px 0;
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span>Bob 3D Studio</span>
+        <span class="badge">Remote MCP</span>
+        <span id="modelTitle" style="font-weight:400;color:var(--muted);font-size:13px;"></span>
+      </div>
+      <div class="toolbar">
+        <select id="exampleSelect" title="載入內建範例">
+          <option value="">載入範例...</option>
+        </select>
+        <button id="btnBuild" class="primary">建置 3D 模型</button>
+        <button id="btnRenderFast">快速算圖 (PNG)</button>
+        <button id="btnRenderPath">光追預覽 (Preview)</button>
+        <button id="btnDlGlb" disabled>下載 GLB</button>
+        <button id="btnDlStl">下載 STL</button>
+        <button id="btnShare">複製分享連結</button>
+        <button id="btnMcp">Gemini MCP 設定</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div class="left">
+        <div class="pane-bar">
+          <span>Bob Script (<code>.pipe</code>)</span>
+          <span>Ctrl+Enter 建置 3D</span>
+        </div>
+        <textarea id="editor" spellcheck="false"></textarea>
+        <div id="console" class="console">準備就緒。點擊「建置 3D 模型」或透過 Gemini Remote MCP 繪製 3D 模型。</div>
+      </div>
+
+      <div class="right">
+        <div class="stage">
+          <model-viewer
+            id="viewer"
+            camera-controls
+            auto-rotate
+            auto-rotate-delay="4000"
+            shadow-intensity="0.8"
+            exposure="1.05"
+            environment-image="neutral"
+            alt="Bob 3D Model"
+          ></model-viewer>
+          <img id="renderImg" alt="Bob Rendered PNG" />
+          <div id="statusPill" class="status-pill">待機中</div>
+          <div class="view-switch">
+            <button id="tab3d" class="active">3D 互動檢視</button>
+            <button id="tabPng">PNG 算圖</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mcpModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>連接 Gemini / Claude / Antigravity Remote MCP</h3>
+      <p>1. <strong>站長直連模式</strong>：在 Gemini 連接器（<code>gemini.google.com</code> → 連接器 → + 自訂）填入：</p>
+      <div class="code-box" id="adminMcpUrl">https://your-domain.vercel.app/api/mcp/你的MCP_API_KEY</div>
+      <p>驗證選擇「<strong>無驗證</strong>」，即可直接叫 Gemini 使用 <code>bob_spec</code>、<code>bob_eval</code>、<code>bob_render</code> 建模與算圖。</p>
+
+      <div id="googleSection" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+        <p>2. <strong>Google 登入領取個人專屬 MCP 連結</strong>：</p>
+        <div id="googleBtnWrap" style="margin:8px 0;"></div>
+        <div id="userMcpResult" style="display:none;">
+          <div class="code-box" id="userMcpUrl"></div>
+          <button id="btnCopyUserMcp" class="primary">複製個人 MCP 連結</button>
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:flex-end;">
+        <button id="btnCloseMcp">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const DEFAULT_SCRIPT = `# Coffee Mug with Handle
+smooth(40)
+outer = cyl(0.42, 0.95, segs=64)
+inner = cyl(0.36, 0.92, segs=64, at=(0, 0, 0.06))
+handle = tube(spline([(0.38, 0, 0.72), (0.68, 0, 0.75), (0.72, 0, 0.48), (0.66, 0, 0.24), (0.38, 0, 0.25)], 8), 0.055, segs=24)
+mug = outer | cut(inner) | add(handle) | mat("ceramic", color=(0.92, 0.94, 0.96))
+
+light("area", at=(-2.2, -2.5, 3.2), look=(0, 0, 0.45), size=2, power=240)
+camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
+`;
+
+    const editor = document.getElementById('editor');
+    const consoleEl = document.getElementById('console');
+    const viewer = document.getElementById('viewer');
+    const renderImg = document.getElementById('renderImg');
+    const statusPill = document.getElementById('statusPill');
+    const exampleSelect = document.getElementById('exampleSelect');
+    const modelTitle = document.getElementById('modelTitle');
+    const btnBuild = document.getElementById('btnBuild');
+    const btnRenderFast = document.getElementById('btnRenderFast');
+    const btnRenderPath = document.getElementById('btnRenderPath');
+    const btnDlGlb = document.getElementById('btnDlGlb');
+    const btnDlStl = document.getElementById('btnDlStl');
+    const btnShare = document.getElementById('btnShare');
+    const tab3d = document.getElementById('tab3d');
+    const tabPng = document.getElementById('tabPng');
+
+    let currentGlbUrl = null;
+    let currentPngUrl = null;
+
+    function setViewMode(mode) {
+      if (mode === 'png' && currentPngUrl) {
+        viewer.style.display = 'none';
+        renderImg.style.display = 'block';
+        tabPng.classList.add('active');
+        tab3d.classList.remove('active');
+      } else {
+        renderImg.style.display = 'none';
+        viewer.style.display = 'block';
+        tab3d.classList.add('active');
+        tabPng.classList.remove('active');
+      }
+    }
+    tab3d.onclick = () => setViewMode('3d');
+    tabPng.onclick = () => setViewMode('png');
+
+    function setStatus(text, kind = '') {
+      statusPill.textContent = text;
+      consoleEl.className = 'console' + (kind ? ' ' + kind : '');
+    }
+
+    function base64ToBlob(b64, mime) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    async function compressScript(text) {
+      const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      const buf = new Uint8Array(await new Response(stream).arrayBuffer());
+      let str = '';
+      for (const b of buf) str += String.fromCharCode(b);
+      return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function decompressScript(b64url) {
+      const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(stream).text();
+    }
+
+    async function buildModel() {
+      const script = editor.value.trim();
+      if (!script) return;
+      btnBuild.disabled = true;
+      setStatus('建置 3D GLB 中...');
+      consoleEl.textContent = '執行 bob eval --scene --out model.glb ...';
+      try {
+        const res = await fetch('/api/bob/eval', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ script, format: 'glb', scene: true })
+        });
+        const data = await res.json();
+        if (!data.ok || !data.dataBase64) {
+          setStatus('建置失敗', 'err');
+          consoleEl.textContent = data.report || data.error || 'Unknown error';
+          return;
+        }
+        if (currentGlbUrl) URL.revokeObjectURL(currentGlbUrl);
+        currentGlbUrl = URL.createObjectURL(base64ToBlob(data.dataBase64, 'model/gltf-binary'));
+        viewer.src = currentGlbUrl;
+        btnDlGlb.disabled = false;
+        setViewMode('3d');
+        setStatus(`3D 就緒 (${(data.outputBytes / 1024).toFixed(1)} KB, ${data.elapsedMs} ms)`, 'ok');
+        consoleEl.textContent = data.report || 'OK';
+      } catch (e) {
+        setStatus('連線錯誤', 'err');
+        consoleEl.textContent = String(e);
+      } finally {
+        btnBuild.disabled = false;
+      }
+    }
+
+    async function renderModel(fast) {
+      const script = editor.value.trim();
+      if (!script) return;
+      btnRenderFast.disabled = true;
+      btnRenderPath.disabled = true;
+      setStatus(fast ? '快速算圖中...' : '光追預覽算圖中...');
+      try {
+        const res = await fetch('/api/bob/render', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            script,
+            size: fast ? '640x480' : '400x300',
+            fast,
+            preview: !fast
+          })
+        });
+        const data = await res.json();
+        if (!data.ok || !data.pngBase64) {
+          setStatus('算圖失敗', 'err');
+          consoleEl.textContent = data.report || data.error || 'Render failed';
+          return;
+        }
+        if (currentPngUrl) URL.revokeObjectURL(currentPngUrl);
+        currentPngUrl = URL.createObjectURL(base64ToBlob(data.pngBase64, 'image/png'));
+        renderImg.src = currentPngUrl;
+        setViewMode('png');
+        setStatus(`算圖完成 (${(data.pngBytes / 1024).toFixed(1)} KB, ${data.elapsedMs} ms)`, 'ok');
+        consoleEl.textContent = data.report || 'Render OK';
+      } catch (e) {
+        setStatus('算圖錯誤', 'err');
+        consoleEl.textContent = String(e);
+      } finally {
+        btnRenderFast.disabled = false;
+        btnRenderPath.disabled = false;
+      }
+    }
+
+    btnBuild.onclick = buildModel;
+    btnRenderFast.onclick = () => renderModel(true);
+    btnRenderPath.onclick = () => renderModel(false);
+
+    btnDlGlb.onclick = () => {
+      if (!currentGlbUrl) return;
+      const a = document.createElement('a');
+      a.href = currentGlbUrl;
+      a.download = (modelTitle.textContent || 'bob-model') + '.glb';
+      a.click();
+    };
+
+    btnDlStl.onclick = async () => {
+      const script = editor.value.trim();
+      if (!script) return;
+      btnDlStl.disabled = true;
+      try {
+        const res = await fetch('/api/bob/eval', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ script, format: 'stl', download: true })
+        });
+        if (!res.ok) throw new Error('STL export failed');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (modelTitle.textContent || 'bob-model') + '.stl';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (e) {
+        alert(String(e));
+      } finally {
+        btnDlStl.disabled = false;
+      }
+    };
+
+    btnShare.onclick = async () => {
+      const script = editor.value.trim();
+      if (!script) return;
+      const hash = await compressScript(script);
+      const url = `${location.origin}/?title=${encodeURIComponent(modelTitle.textContent || 'bob-model')}#s=${hash}`;
+      await navigator.clipboard.writeText(url);
+      setStatus('已複製分享連結！', 'ok');
+    };
+
+    editor.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        buildModel();
+      }
+    });
+
+    // MCP Modal
+    const mcpModal = document.getElementById('mcpModal');
+    document.getElementById('btnMcp').onclick = () => mcpModal.classList.add('open');
+    document.getElementById('btnCloseMcp').onclick = () => mcpModal.classList.remove('open');
+    mcpModal.onclick = (e) => { if (e.target === mcpModal) mcpModal.classList.remove('open'); };
+    document.getElementById('adminMcpUrl').textContent = `${location.origin}/api/mcp/你的MCP_API_KEY`;
+
+    // Load config + examples
+    async function init() {
+      try {
+        const cfg = await fetch('/api/bob/config').then((r) => r.json());
+        if (Array.isArray(cfg.examples)) {
+          for (const ex of cfg.examples) {
+            const opt = document.createElement('option');
+            opt.value = ex;
+            opt.textContent = ex;
+            exampleSelect.appendChild(opt);
+          }
+        }
+        if (cfg.googleClientId && window.google?.accounts?.id) {
+          document.getElementById('googleSection').style.display = 'block';
+          window.google.accounts.id.initialize({
+            client_id: cfg.googleClientId,
+            callback: async (resp) => {
+              const r = await fetch('/api/mcp-auth', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${resp.credential}`
+                }
+              });
+              const d = await r.json();
+              if (d.ok && d.mcpUrl) {
+                document.getElementById('userMcpUrl').textContent = d.mcpUrl;
+                document.getElementById('userMcpResult').style.display = 'block';
+                document.getElementById('btnCopyUserMcp').onclick = () => {
+                  navigator.clipboard.writeText(d.mcpUrl);
+                };
+              } else {
+                alert(d.error || 'Google 登入驗證失敗');
+              }
+            }
+          });
+          window.google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), {
+            theme: 'filled_blue',
+            size: 'medium'
+          });
+        }
+      } catch {
+        // ignore config fetch error offline
+      }
+
+      exampleSelect.onchange = async () => {
+        const name = exampleSelect.value;
+        if (!name) return;
+        const data = await fetch(`/api/bob/examples?name=${encodeURIComponent(name)}`).then((r) => r.json());
+        if (data.ok && data.script) {
+          modelTitle.textContent = data.name;
+          editor.value = data.script;
+          buildModel();
+        }
+      };
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('title')) modelTitle.textContent = params.get('title');
+
+      const hashMatch = location.hash.match(/s=([A-Za-z0-9_-]+)/);
+      if (hashMatch) {
+        try {
+          editor.value = await decompressScript(hashMatch[1]);
+          await buildModel();
+          return;
+        } catch (e) {
+          consoleEl.textContent = '解壓縮連結腳本失敗：' + String(e);
+        }
+      }
+
+      editor.value = DEFAULT_SCRIPT;
+      await buildModel();
+    }
+
+    init();
+  </script>
+</body>
+</html>

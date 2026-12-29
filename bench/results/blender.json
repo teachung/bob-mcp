@@ -1,0 +1,4244 @@
+{
+ "reps": 5,
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 4,
+  "mem": "16473212 kB",
+  "kernel": "6.18.44-fc-v5796",
+  "python": "3.13.18",
+  "loadavg_start": [
+   1.78369140625,
+   2.64599609375,
+   1.82177734375
+  ],
+  "bob_version": "bob 1.3.3",
+  "bob_sha256": "4dddf1efefe726e28ce609f941261d51837717cc09961dfd063032f098e5d7d0",
+  "sculta_version": "sculta 0.5.1",
+  "sculta_sha256": "e7e106994574224fc4a8ba707ab2d90979efe7fb73d20ce0d0ef1a9f7efd7cd2",
+  "blender_version": "Blender 4.0.2",
+  "rss_method": "GNU time %M",
+  "date": "2026-12-28 07:43:04 UTC"
+ },
+ "sizes": {
+  "bob_binary": 1249792,
+  "bob_shared_libs": 0,
+  "bob_shared_lib_count": 0,
+  "sculta_binary": 7281296,
+  "sculta_shared_libs": 3501680,
+  "sculta_shared_lib_count": 4,
+  "blender_binary": 79148504,
+  "blender_share_dir": 70312023,
+  "blender_shared_libs": 466480984,
+  "blender_shared_lib_count": 339,
+  "python_stdlib_dir": 51499882,
+  "notes": "shared libs = sum of the unique files `ldd` resolves (libc, libm, libgcc_s count for every binary). Blender also loads the system Python stdlib at runtime (python_stdlib_dir, not counted in its total)."
+ },
+ "cold_start": {
+  "bob": {
+   "wall_ms": 0.9468450000440498,
+   "rss_mb": 0.2578125,
+   "wall_all": [
+    1.0981689999880473,
+    0.8266180000191525,
+    0.9471969999594876,
+    0.771717999896282,
+    0.9468450000440498
+   ]
+  },
+  "sculta": {
+   "wall_ms": 2.046377999931792,
+   "rss_mb": 3.265625,
+   "wall_all": [
+    2.166090999935477,
+    2.142943000080777,
+    1.5546089998679236,
+    1.4769530000648956,
+    2.046377999931792
+   ]
+  },
+  "blender": {
+   "wall_ms": 410.71503000011944,
+   "rss_mb": 195.5,
+   "wall_all": [
+    418.7033400000928,
+    485.823284999924,
+    404.0895250000176,
+    399.09458200008885,
+    410.71503000011944
+   ]
+  }
+ },
+ "summary": {
+  "tasks": 32,
+  "wall_speedup_vs_blender_geomean": 242.07533854648273,
+  "wall_speedup_vs_sculta_geomean": 1.9189115064392344,
+  "wall_speedup_vs_blender_geomean_of_min": 262.87291539957863,
+  "wall_speedup_vs_sculta_geomean_of_min": 1.9833972105366258,
+  "bob_slower_wall_vs_sculta_by_min": [],
+  "model_speedup_vs_blender_geomean": 27.926376120710852,
+  "model_speedup_vs_sculta_geomean": 1.9028266179349818,
+  "rss_ratio_blender_over_bob_geomean": 125.88173671977815,
+  "rss_ratio_sculta_over_bob_geomean": 4.596508718255905,
+  "token_ratio_bpy_body_over_bob_geomean": 1.9586945830730822,
+  "token_ratio_bpy_full_over_bob_geomean": 10.26238454870954,
+  "char_ratio_bpy_body_over_bob_geomean": 2.4407209547196187,
+  "bob_slower_wall_vs_blender": [],
+  "bob_slower_model_vs_blender": [
+   "chess_pawn"
+  ],
+  "bob_slower_wall_vs_sculta": [],
+  "bob_slower_model_vs_sculta": [],
+  "bob_ran": 32,
+  "bob_watertight": 32,
+  "sculta_ran": 32,
+  "sculta_watertight": 32,
+  "blender_ran": 32,
+  "blender_watertight": 32,
+  "blender_vol_agrees": 29,
+  "sculta_vol_agrees": 31,
+  "blender_vol_agrees_new": 19,
+  "new_tasks": 20,
+  "blender_components_agree": 32,
+  "bob_glb_matches_self_report": 32,
+  "bob_vs_blender_size_ratio_binary": 63.32934120237608,
+  "cold_start_ratio_blender_over_bob": 433.7721907820307
+ },
+ "findings": [
+  "chess_pawn: Bob's modeling (3.23 ms) is slower than Blender's (1.99 ms); the Blender script builds the final mesh directly from rings with bmesh (no boolean), Bob unions primitives.",
+  "subdiv_blob: Blender's matched script gives volume 0.46704 vs Bob 0.56835 (-17.83%)."
+ ],
+ "vol_tol": 0.005,
+ "weld": 1e-05,
+ "tasks": [
+  {
+   "task": "arched_bridge",
+   "origin": "sculta_ref",
+   "part": "block",
+   "bob_tokens": 65,
+   "bob_chars": 116,
+   "bpy_tokens": 202,
+   "bpy_chars": 457,
+   "bpy_tokens_with_header": 748,
+   "bpy_chars_with_header": 2149,
+   "bob_wall_ms": 1.50742400001036,
+   "bob_wall_all": [
+    1.4947019999453914,
+    1.4927700000271216,
+    1.50742400001036,
+    1.584384000011596,
+    1.5721070000154214
+   ],
+   "bob_rss_mb": 1.3203125,
+   "sculta_wall_ms": 2.826929999969252,
+   "sculta_wall_all": [
+    3.316155999982584,
+    2.8298820000145497,
+    2.826929999969252,
+    2.7152229999956035,
+    2.726083999959883
+   ],
+   "sculta_rss_mb": 7.6953125,
+   "blender_objects": 1,
+   "blender_wall_ms": 587.8455280000026,
+   "blender_wall_all": [
+    583.983605999947,
+    583.4570670000403,
+    587.8455280000026,
+    592.1312959999341,
+    610.6403170000476
+   ],
+   "blender_rss_mb": 217.390625,
+   "blender_model_ms": 20.3208,
+   "bob_model_ms": 0.469069,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 5.373024189232474
+   },
+   "sculta_model_ms": 0.6807169999999999,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 5.373024189232475
+   },
+   "note": "ref arch 48 segments, .pipe 64",
+   "pipe_sha256": "387e49f365394abafd99ce07cd70b9d4c1ac88412b401a5309aa2adf2d228005",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 180,
+     "verts": 82,
+     "edges": 240,
+     "faces": 160,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 5.3730244048359115,
+     "signed_volume": 5.3730244048359115,
+     "bbox_size": [
+      4.0,
+      1.2000000476837158,
+      1.6000000238418581
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 172,
+     "verts": 82,
+     "edges": 240,
+     "faces": 160,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 5.373024404835912,
+     "signed_volume": 5.373024404835912,
+     "bbox_size": [
+      4.0,
+      1.2000000476837158,
+      1.600000023841858
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 218,
+     "verts": 68,
+     "edges": 198,
+     "faces": 132,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 5.375870290767976,
+     "signed_volume": 5.375870290767976,
+     "bbox_size": [
+      4.0,
+      1.600000023841858,
+      1.2000000476837158
+     ]
+    }
+   },
+   "dvol_blender": 0.0005297019769993346,
+   "dvol_sculta": 4.012701797359985e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "beveled_enclosure",
+   "origin": "sculta_ref",
+   "part": "enclosure",
+   "bob_tokens": 44,
+   "bob_chars": 101,
+   "bpy_tokens": 312,
+   "bpy_chars": 745,
+   "bpy_tokens_with_header": 858,
+   "bpy_chars_with_header": 2437,
+   "bob_wall_ms": 1.4538110000330562,
+   "bob_wall_all": [
+    1.3697069999807354,
+    1.420571000039672,
+    1.4709449999372737,
+    1.4828729999862844,
+    1.4538110000330562
+   ],
+   "bob_rss_mb": 1.3203125,
+   "sculta_wall_ms": 2.675943999975061,
+   "sculta_wall_all": [
+    2.657248999980766,
+    2.8127550000363044,
+    2.675943999975061,
+    2.744344000007004,
+    2.306551000060608
+   ],
+   "sculta_rss_mb": 7.71875,
+   "blender_objects": 1,
+   "blender_wall_ms": 558.0106880000812,
+   "blender_wall_all": [
+    548.0887939999093,
+    554.5191299999033,
+    558.0106880000812,
+    560.5120120000038,
+    570.5970909999678
+   ],
+   "blender_rss_mb": 215.81640625,
+   "blender_model_ms": 8.6042,
+   "bob_model_ms": 0.42389899999999997,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 1.497250591945748
+   },
+   "sculta_model_ms": 0.527525,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 1.497280201361562
+   },
+   "note": "ref hollows with a separately beveled inner box (corner offset 0.08); .pipe uses shell(0.15)",
+   "pipe_sha256": "36d7e956f646001ee1cfe71bd045efa5fbf10ce7491a4fead3187e73e80f2f2b",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 120,
+     "verts": 56,
+     "edges": 162,
+     "faces": 108,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 1.4972509761906239,
+     "signed_volume": 1.4972509761906239,
+     "bbox_size": [
+      2.4000000953674316,
+      1.600000023841858,
+      1.0
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 120,
+     "verts": 56,
+     "edges": 162,
+     "faces": 108,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 1.4972806085830928,
+     "signed_volume": 1.4972806085830928,
+     "bbox_size": [
+      2.4000000953674316,
+      1.600000023841858,
+      1.0
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 192,
+     "verts": 64,
+     "edges": 186,
+     "faces": 124,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 1.502440295403089,
+     "signed_volume": 1.502440295403089,
+     "bbox_size": [
+      2.4000000953674316,
+      1.0,
+      1.600000023841858
+     ]
+    }
+   },
+   "dvol_blender": 0.0034661555555619383,
+   "dvol_sculta": 2.0047838021424054e-05,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "bolt",
+   "origin": "new",
+   "part": "bolt",
+   "bob_tokens": 74,
+   "bob_chars": 134,
+   "bpy_tokens": 114,
+   "bpy_chars": 206,
+   "bpy_tokens_with_header": 695,
+   "bpy_chars_with_header": 2040,
+   "bob_wall_ms": 1.5447780000386047,
+   "bob_wall_all": [
+    1.5139579999186026,
+    1.5756520000422825,
+    1.6155910000179574,
+    1.4480419999927108,
+    1.5447780000386047
+   ],
+   "bob_rss_mb": 1.3828125,
+   "sculta_wall_ms": 2.8209469999183057,
+   "sculta_wall_all": [
+    2.794597000047361,
+    2.8209469999183057,
+    2.946274999999332,
+    2.9646310000543963,
+    2.7683910000178003
+   ],
+   "sculta_rss_mb": 7.37109375,
+   "blender_objects": 1,
+   "blender_wall_ms": 581.754382999975,
+   "blender_wall_all": [
+    581.754382999975,
+    591.681355999981,
+    568.5960819999991,
+    639.6341059999031,
+    574.5542779999369
+   ],
+   "blender_rss_mb": 217.5390625,
+   "blender_model_ms": 19.8289,
+   "bob_model_ms": 0.5451349999999999,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.48269119887569084
+   },
+   "sculta_model_ms": 0.632487,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.48269119887569073
+   },
+   "note": "",
+   "pipe_sha256": "c691c7b9b8cfa458bc3a01e0f7b35050d81adc0923ec740215234968b57b20ef",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 188,
+     "verts": 84,
+     "edges": 246,
+     "faces": 164,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.4826911581581607,
+     "signed_volume": 0.4826911581581607,
+     "bbox_size": [
+      1.0,
+      0.8660253882408142,
+      1.7999999523162842
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 188,
+     "verts": 84,
+     "edges": 246,
+     "faces": 164,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.4826911581581608,
+     "signed_volume": 0.4826911581581608,
+     "bbox_size": [
+      1.0,
+      0.8660253882408142,
+      1.7999999523162842
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 256,
+     "verts": 86,
+     "edges": 252,
+     "faces": 168,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.48269115410485036,
+     "signed_volume": 0.48269115410485036,
+     "bbox_size": [
+      1.0,
+      1.7999999523162842,
+      0.866025447845459
+     ]
+    }
+   },
+   "dvol_blender": -9.275255190826477e-08,
+   "dvol_sculta": -8.435523603739826e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "chess_pawn",
+   "origin": "sculta_ref",
+   "part": "pawn",
+   "bob_tokens": 128,
+   "bob_chars": 193,
+   "bpy_tokens": 583,
+   "bpy_chars": 1318,
+   "bpy_tokens_with_header": 1129,
+   "bpy_chars_with_header": 3010,
+   "bob_wall_ms": 5.630698000004486,
+   "bob_wall_all": [
+    5.046025000069676,
+    5.630698000004486,
+    5.933027000082802,
+    6.097428000089167,
+    5.3283640000927335
+   ],
+   "bob_rss_mb": 3.0703125,
+   "sculta_wall_ms": 9.840511999982482,
+   "sculta_wall_all": [
+    9.840511999982482,
+    10.231844000031742,
+    9.75452900001983,
+    10.953113999903508,
+    9.742277999976068
+   ],
+   "sculta_rss_mb": 9.69140625,
+   "blender_objects": 1,
+   "blender_wall_ms": 550.1671370000167,
+   "blender_wall_all": [
+    546.9886339999448,
+    559.6835210000108,
+    567.0208070000626,
+    540.5565500000193,
+    550.1671370000167
+   ],
+   "blender_rss_mb": 215.48828125,
+   "blender_model_ms": 1.993,
+   "bob_model_ms": 3.227224,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.9750818336836801
+   },
+   "sculta_model_ms": 7.1654420000000005,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.9750818336836916
+   },
+   "note": "ref is one revolved profile with a 14-step head arc; .pipe unions a 96-seg revolve with a 32x16 sphere",
+   "pipe_sha256": "5725e816ecb95ac0c98b9985bce8138bfebabb466967f0aa789e4748a558e71c",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 2049,
+     "verts": 1281,
+     "edges": 3837,
+     "faces": 2558,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.9750818395211938,
+     "signed_volume": 0.9750818395211938,
+     "bbox_size": [
+      1.2999999523162842,
+      1.2999999523162842,
+      2.4000000953674316
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 2050,
+     "verts": 1282,
+     "edges": 3840,
+     "faces": 2560,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.9750818394996411,
+     "signed_volume": 0.9750818394996411,
+     "bbox_size": [
+      1.2999999523162842,
+      1.2999999523162842,
+      2.4000000953674316
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 2625,
+     "verts": 706,
+     "edges": 2112,
+     "faces": 1408,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.9710091987777312,
+     "signed_volume": 0.9710091987777312,
+     "bbox_size": [
+      1.2999999523162842,
+      2.4000000953674316,
+      1.2999999523162842
+     ]
+    }
+   },
+   "dvol_blender": -0.004176710882370995,
+   "dvol_sculta": 5.964587632736968e-09,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "cone_funnel",
+   "origin": "new",
+   "part": "funnel",
+   "bob_tokens": 107,
+   "bob_chars": 178,
+   "bpy_tokens": 123,
+   "bpy_chars": 247,
+   "bpy_tokens_with_header": 704,
+   "bpy_chars_with_header": 2081,
+   "bob_wall_ms": 5.292823999980101,
+   "bob_wall_all": [
+    6.403816999977607,
+    8.033619000002545,
+    5.292823999980101,
+    5.184471000006852,
+    5.036059999952158
+   ],
+   "bob_rss_mb": 2.0078125,
+   "sculta_wall_ms": 9.359836000044197,
+   "sculta_wall_all": [
+    9.37625599999592,
+    8.730061000051137,
+    9.394993000000795,
+    9.359836000044197,
+    8.768020000047727
+   ],
+   "sculta_rss_mb": 8.52734375,
+   "blender_objects": 1,
+   "blender_wall_ms": 693.005540999934,
+   "blender_wall_all": [
+    691.721437999945,
+    726.631666000003,
+    665.9151170000541,
+    693.005540999934,
+    834.3471160000036
+   ],
+   "blender_rss_mb": 232.328125,
+   "blender_model_ms": 129.5024,
+   "bob_model_ms": 3.6748190000000003,
+   "bob_self": {
+    "watertight": true,
+    "components": 2,
+    "genus": 2,
+    "volume": 0.7161227788171775
+   },
+   "sculta_model_ms": 6.262668,
+   "sculta_self": {
+    "watertight": true,
+    "components": 2,
+    "genus": 2,
+    "volume": 0.7161227788171692
+   },
+   "note": "2 shells in every engine: the inner cone cut removes the stem/cone overlap, leaving the stem 0.01 below the cone",
+   "pipe_sha256": "f054e8dd06679721c102e02a4839ccf4faccad9484198a0cc4ce41aca3b8b5a3",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 768,
+     "verts": 384,
+     "edges": 1152,
+     "faces": 768,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 2,
+     "genus": 2,
+     "volume": 0.716122723575219,
+     "signed_volume": 0.716122723575219,
+     "bbox_size": [
+      2.0,
+      2.0,
+      2.450000047683716
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 768,
+     "verts": 384,
+     "edges": 1152,
+     "faces": 768,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 2,
+     "genus": 2,
+     "volume": 0.7161227226852345,
+     "signed_volume": 0.7161227226852345,
+     "bbox_size": [
+      2.0,
+      2.0,
+      2.450000047683716
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 1152,
+     "verts": 384,
+     "edges": 1152,
+     "faces": 768,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 2,
+     "genus": 2,
+     "volume": 0.7161228476168213,
+     "signed_volume": 0.7161228476168213,
+     "bbox_size": [
+      2.0,
+      2.450000047683716,
+      2.0
+     ]
+    }
+   },
+   "dvol_blender": 9.607241370605529e-08,
+   "dvol_sculta": -7.838312736722193e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "crossed_cyls",
+   "origin": "new",
+   "part": "steinmetz",
+   "bob_tokens": 38,
+   "bob_chars": 82,
+   "bpy_tokens": 72,
+   "bpy_chars": 125,
+   "bpy_tokens_with_header": 653,
+   "bpy_chars_with_header": 1959,
+   "bob_wall_ms": 1.569748000065374,
+   "bob_wall_all": [
+    1.465459999963059,
+    1.539004999926874,
+    1.625256000011177,
+    1.569748000065374,
+    1.6062150000379916
+   ],
+   "bob_rss_mb": 1.37890625,
+   "sculta_wall_ms": 3.37993000005099,
+   "sculta_wall_all": [
+    3.827173000104267,
+    3.886959999931605,
+    3.348888999994415,
+    3.3454960000653955,
+    3.37993000005099
+   ],
+   "sculta_rss_mb": 7.64453125,
+   "blender_objects": 1,
+   "blender_wall_ms": 613.5174859999779,
+   "blender_wall_all": [
+    625.0227839999525,
+    604.2665520000128,
+    607.4598610000521,
+    654.818854000041,
+    613.5174859999779
+   ],
+   "blender_rss_mb": 221.1796875,
+   "blender_model_ms": 57.836,
+   "bob_model_ms": 0.878275,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.66381495379127
+   },
+   "sculta_model_ms": 1.47579,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.6638149537912698
+   },
+   "note": "",
+   "pipe_sha256": "b358f765a24807d2b044dbe482d51eb12d213a28b4c8174f3db3a36a9fef94c8",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 162,
+     "verts": 94,
+     "edges": 276,
+     "faces": 184,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.6638149326864523,
+     "signed_volume": 0.6638149326864523,
+     "bbox_size": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 178,
+     "verts": 94,
+     "edges": 276,
+     "faces": 184,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.6638149326864526,
+     "signed_volume": 0.6638149326864526,
+     "bbox_size": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 564,
+     "verts": 94,
+     "edges": 276,
+     "faces": 184,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.6638149313523682,
+     "signed_volume": 0.6638149313523682,
+     "bbox_size": [
+      1.0,
+      0.9999999701976776,
+      1.0
+     ]
+    }
+   },
+   "dvol_blender": -3.3802947054058855e-08,
+   "dvol_sculta": -3.1793223725459096e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "cup_holder",
+   "origin": "new",
+   "part": "holder",
+   "bob_tokens": 67,
+   "bob_chars": 113,
+   "bpy_tokens": 80,
+   "bpy_chars": 150,
+   "bpy_tokens_with_header": 661,
+   "bpy_chars_with_header": 1984,
+   "bob_wall_ms": 3.845320000095853,
+   "bob_wall_all": [
+    3.8905019999901924,
+    3.2436950000374054,
+    4.400826000050984,
+    3.845320000095853,
+    3.307531000018571
+   ],
+   "bob_rss_mb": 1.7578125,
+   "sculta_wall_ms": 6.422320999945441,
+   "sculta_wall_all": [
+    6.585865000033664,
+    6.68573899997682,
+    5.471040999964316,
+    5.70814499997141,
+    6.422320999945441
+   ],
+   "sculta_rss_mb": 8.23828125,
+   "blender_objects": 1,
+   "blender_wall_ms": 625.7588570000507,
+   "blender_wall_all": [
+    625.7588570000507,
+    621.8030889999682,
+    625.4664230000344,
+    652.2542059999523,
+    704.5264299999872
+   ],
+   "blender_rss_mb": 219.6328125,
+   "blender_model_ms": 60.8877,
+   "bob_model_ms": 1.940362,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 0.20547902388652983
+   },
+   "sculta_model_ms": 3.291422,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 0.20547902388653053
+   },
+   "note": "",
+   "pipe_sha256": "1d423f100881f639a7e6737431aa46dade5016048bb93b8177b094871fb3019f",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 529,
+     "verts": 257,
+     "edges": 771,
+     "faces": 514,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 0.205479039018517,
+     "signed_volume": 0.205479039018517,
+     "bbox_size": [
+      2.8000000715255737,
+      1.2000000476837158,
+      0.30000001192092896
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 548,
+     "verts": 276,
+     "edges": 828,
+     "faces": 552,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 0.20547903901851708,
+     "signed_volume": 0.20547903901851708,
+     "bbox_size": [
+      2.8000000715255737,
+      1.2000000476837158,
+      0.30000001192092896
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 820,
+     "verts": 281,
+     "edges": 843,
+     "faces": 562,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 0.20547904382880647,
+     "signed_volume": 0.20547904382880647,
+     "bbox_size": [
+      2.7999998331069946,
+      0.30000001192092896,
+      1.2000000476837158
+     ]
+    }
+   },
+   "dvol_blender": 9.70526151935144e-08,
+   "dvol_sculta": 7.364249138598237e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "dice",
+   "origin": "new",
+   "part": "die",
+   "bob_tokens": 70,
+   "bob_chars": 135,
+   "bpy_tokens": 121,
+   "bpy_chars": 284,
+   "bpy_tokens_with_header": 702,
+   "bpy_chars_with_header": 2118,
+   "bob_wall_ms": 4.437021999933677,
+   "bob_wall_all": [
+    5.110610999963683,
+    4.591434999952071,
+    4.437021999933677,
+    4.253802999983236,
+    4.2912369999612565
+   ],
+   "bob_rss_mb": 3.1953125,
+   "sculta_wall_ms": 7.984186999919984,
+   "sculta_wall_all": [
+    7.984186999919984,
+    6.880417999923338,
+    7.68201500000032,
+    8.64576300000408,
+    8.29548900003374
+   ],
+   "sculta_rss_mb": 9.92578125,
+   "blender_objects": 1,
+   "blender_wall_ms": 658.9228700000831,
+   "blender_wall_all": [
+    647.5889680000364,
+    668.0975049999915,
+    773.8170259999606,
+    658.9022030000251,
+    658.9228700000831
+   ],
+   "blender_rss_mb": 225.21484375,
+   "blender_model_ms": 106.0953,
+   "bob_model_ms": 3.02809,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.9598233233731183
+   },
+   "sculta_model_ms": 5.016884,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.9598233233731204
+   },
+   "note": "Bob's bevel(all) clips each edge by its own planes, so the 8 cube corners keep a small pyramid where Blender's and Sculta's bevel put a triangular corner face (Bob +0.035%)",
+   "pipe_sha256": "abbecd57a9be848406eb81cbb351c97c3d79e3e48dcf7007bb76bd9883fa94df",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 963,
+     "verts": 795,
+     "edges": 2379,
+     "faces": 1586,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.9598233123263256,
+     "signed_volume": 0.9598233123263256,
+     "bbox_size": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 963,
+     "verts": 795,
+     "edges": 2379,
+     "faces": 1586,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.9598233123018027,
+     "signed_volume": 0.9598233123018027,
+     "bbox_size": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 3176,
+     "verts": 799,
+     "edges": 2391,
+     "faces": 1594,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.9598233403814009,
+     "signed_volume": 0.9598233403814009,
+     "bbox_size": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "dvol_blender": 1.7720222312765732e-08,
+   "dvol_sculta": -1.1534743177641602e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "flange_plate",
+   "origin": "sculta_ref",
+   "part": "plate",
+   "bob_tokens": 128,
+   "bob_chars": 173,
+   "bpy_tokens": 122,
+   "bpy_chars": 235,
+   "bpy_tokens_with_header": 668,
+   "bpy_chars_with_header": 1927,
+   "bob_wall_ms": 4.168638000010105,
+   "bob_wall_all": [
+    3.6252030000696323,
+    3.3966940000027535,
+    4.168638000010105,
+    4.2432069999449595,
+    4.350124999973559
+   ],
+   "bob_rss_mb": 1.9453125,
+   "sculta_wall_ms": 7.0455459999720915,
+   "sculta_wall_all": [
+    8.466256000019712,
+    6.505682000010893,
+    7.0455459999720915,
+    6.7291909999767086,
+    8.35416199993233
+   ],
+   "sculta_rss_mb": 8.28125,
+   "blender_objects": 1,
+   "blender_wall_ms": 703.6818819999553,
+   "blender_wall_all": [
+    698.08358399996,
+    722.5976500000115,
+    703.6818819999553,
+    700.7516680000663,
+    729.9810659999366
+   ],
+   "blender_rss_mb": 223.7734375,
+   "blender_model_ms": 135.7464,
+   "bob_model_ms": 1.86719,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 5,
+    "volume": 2.5745926234460668
+   },
+   "sculta_model_ms": 3.6327949999999998,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 5,
+    "volume": 2.574592623446072
+   },
+   "note": "ref uses 32/24-segment holes, .pipe 48/32",
+   "pipe_sha256": "05289832fa5c7be10d443d9cdf10f243f88e38a150a6365ea7766d8d836965b8",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 728,
+     "verts": 360,
+     "edges": 1104,
+     "faces": 736,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 5,
+     "volume": 2.574592655044971,
+     "signed_volume": 2.574592655044971,
+     "bbox_size": [
+      4.0,
+      2.0,
+      0.4000000059604645
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 728,
+     "verts": 360,
+     "edges": 1104,
+     "faces": 736,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 5,
+     "volume": 2.5745926550449676,
+     "signed_volume": 2.5745926550449676,
+     "bbox_size": [
+      4.0,
+      2.0,
+      0.4000000059604645
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 814,
+     "verts": 275,
+     "edges": 849,
+     "faces": 566,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 5,
+     "volume": 2.5772727005035083,
+     "signed_volume": 2.5772727005035083,
+     "bbox_size": [
+      4.0,
+      0.4000000059604645,
+      2.0
+     ]
+    }
+   },
+   "dvol_blender": 0.0010409713105812824,
+   "dvol_sculta": 1.2273359498315998e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "gear_blank",
+   "origin": "new",
+   "part": "gear",
+   "bob_tokens": 75,
+   "bob_chars": 137,
+   "bpy_tokens": 153,
+   "bpy_chars": 349,
+   "bpy_tokens_with_header": 734,
+   "bpy_chars_with_header": 2183,
+   "bob_wall_ms": 5.839668000021447,
+   "bob_wall_all": [
+    5.905664000010802,
+    4.6719290000964975,
+    6.94982599998184,
+    5.839668000021447,
+    4.64233200000308
+   ],
+   "bob_rss_mb": 1.9453125,
+   "sculta_wall_ms": 8.263245000080133,
+   "sculta_wall_all": [
+    9.406020000028548,
+    8.359651999967355,
+    6.916602000046623,
+    8.263245000080133,
+    7.196683999950437
+   ],
+   "sculta_rss_mb": 8.2421875,
+   "blender_objects": 1,
+   "blender_wall_ms": 743.2526359999656,
+   "blender_wall_all": [
+    743.2526359999656,
+    730.7528079999202,
+    792.4651640000775,
+    749.9204829999826,
+    742.1123249999937
+   ],
+   "blender_rss_mb": 223.00390625,
+   "blender_model_ms": 183.033,
+   "bob_model_ms": 3.9730440000000002,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 1.4357298822054119
+   },
+   "sculta_model_ms": 5.054925,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 1.4357298822054194
+   },
+   "note": "",
+   "pipe_sha256": "d77e130e303b5273cf33b78faf2fd74cbcc79031971a90ac658faf8605162f18",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 608,
+     "verts": 224,
+     "edges": 672,
+     "faces": 448,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 1.4357299017063905,
+     "signed_volume": 1.4357299017063905,
+     "bbox_size": [
+      2.4000000953674316,
+      2.4000000953674316,
+      0.4000000059604645
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 704,
+     "verts": 352,
+     "edges": 1056,
+     "faces": 704,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 1.435729901706394,
+     "signed_volume": 1.435729901706394,
+     "bbox_size": [
+      2.4000000953674316,
+      2.4000000953674316,
+      0.4000000059604645
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 1148,
+     "verts": 504,
+     "edges": 1512,
+     "faces": 1008,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 1.4357298507077194,
+     "signed_volume": 1.4357298507077194,
+     "bbox_size": [
+      2.3999998569488525,
+      0.4000000059604645,
+      2.3999998569488525
+     ]
+    }
+   },
+   "dvol_blender": -2.1938452939259522e-08,
+   "dvol_sculta": 1.3582626094302153e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "hex_nut",
+   "origin": "sculta_ref",
+   "part": "nut",
+   "bob_tokens": 47,
+   "bob_chars": 93,
+   "bpy_tokens": 187,
+   "bpy_chars": 450,
+   "bpy_tokens_with_header": 733,
+   "bpy_chars_with_header": 2142,
+   "bob_wall_ms": 2.233495999917068,
+   "bob_wall_all": [
+    2.2536699998454424,
+    1.698399000133577,
+    2.3294940001505893,
+    2.233495999917068,
+    2.0521129999906407
+   ],
+   "bob_rss_mb": 1.4453125,
+   "sculta_wall_ms": 3.901086000041687,
+   "sculta_wall_all": [
+    4.716360999964309,
+    3.901086000041687,
+    4.445490000080099,
+    3.899147000083758,
+    3.809793999835165
+   ],
+   "sculta_rss_mb": 7.9296875,
+   "blender_objects": 1,
+   "blender_wall_ms": 584.5337589998962,
+   "blender_wall_all": [
+    609.2131880000125,
+    601.7443159998948,
+    584.5337589998962,
+    572.5935170000866,
+    576.5427239998644
+   ],
+   "blender_rss_mb": 218.11328125,
+   "blender_model_ms": 21.2235,
+   "bob_model_ms": 0.818191,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 1.3934606720502225
+   },
+   "sculta_model_ms": 1.090529,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 1.3934606720502194
+   },
+   "note": "ref bore 32 segments, .pipe 64",
+   "pipe_sha256": "1dee1e1774d73096bf3c994c1895dd648113a7068d9878028285ad01befa9eff",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 340,
+     "verts": 152,
+     "edges": 456,
+     "faces": 304,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 1.3934606805587744,
+     "signed_volume": 1.3934606805587744,
+     "bbox_size": [
+      2.0,
+      1.7320507764816284,
+      0.800000011920929
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 340,
+     "verts": 152,
+     "edges": 456,
+     "faces": 304,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 1.3934606802906617,
+     "signed_volume": 1.3934606802906617,
+     "bbox_size": [
+      2.0,
+      1.7320507764816284,
+      0.800000011920929
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 276,
+     "verts": 88,
+     "edges": 264,
+     "faces": 176,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 1.3964813317732836,
+     "signed_volume": 1.3964813317732836,
+     "bbox_size": [
+      2.0,
+      0.800000011920929,
+      1.732050895690918
+     ]
+    }
+   },
+   "dvol_blender": 0.0021677394874853153,
+   "dvol_sculta": 5.913650370735677e-09,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "hollow_cube",
+   "origin": "new",
+   "part": "frame",
+   "bob_tokens": 58,
+   "bob_chars": 92,
+   "bpy_tokens": 85,
+   "bpy_chars": 149,
+   "bpy_tokens_with_header": 666,
+   "bpy_chars_with_header": 1983,
+   "bob_wall_ms": 1.4301240000804682,
+   "bob_wall_all": [
+    1.5191319998848485,
+    1.4145080001526367,
+    1.4271750001171313,
+    1.4301240000804682,
+    1.4443150000715832
+   ],
+   "bob_rss_mb": 1.3203125,
+   "sculta_wall_ms": 3.369335999877876,
+   "sculta_wall_all": [
+    3.369335999877876,
+    3.2028739999532263,
+    3.2465330000377435,
+    3.433541000049445,
+    3.419742000005499
+   ],
+   "sculta_rss_mb": 7.23046875,
+   "blender_objects": 1,
+   "blender_wall_ms": 582.4764449998838,
+   "blender_wall_all": [
+    578.0196900000192,
+    588.6035010000796,
+    587.1909969998796,
+    582.378861000052,
+    582.4764449998838
+   ],
+   "blender_rss_mb": 216.75390625,
+   "blender_model_ms": 25.5488,
+   "bob_model_ms": 0.525687,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 5,
+    "volume": 0.8320000000000012
+   },
+   "sculta_model_ms": 1.016087,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 5,
+    "volume": 0.8320000000000002
+   },
+   "note": "",
+   "pipe_sha256": "5bbf3356fb390509f0928c95c597b9fe2f25094a8f94381cbae16c6abf813ff5",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 120,
+     "verts": 40,
+     "edges": 144,
+     "faces": 96,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 5,
+     "volume": 0.8319999084472656,
+     "signed_volume": 0.8319999084472656,
+     "bbox_size": [
+      2.0,
+      2.0,
+      2.0
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 120,
+     "verts": 40,
+     "edges": 144,
+     "faces": 96,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 5,
+     "volume": 0.8319999084472671,
+     "signed_volume": 0.8319999084472671,
+     "bbox_size": [
+      2.0,
+      2.0,
+      2.0
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 152,
+     "verts": 44,
+     "edges": 156,
+     "faces": 104,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 5,
+     "volume": 0.8319999084472656,
+     "signed_volume": 0.8319999084472656,
+     "bbox_size": [
+      2.0,
+      2.0,
+      2.0
+     ]
+    }
+   },
+   "dvol_blender": -1.100393456909819e-07,
+   "dvol_sculta": -1.1003934382281816e-07,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "keycap",
+   "origin": "new",
+   "part": "cap",
+   "bob_tokens": 51,
+   "bob_chars": 89,
+   "bpy_tokens": 185,
+   "bpy_chars": 414,
+   "bpy_tokens_with_header": 766,
+   "bpy_chars_with_header": 2248,
+   "bob_wall_ms": 2.0981620000384282,
+   "bob_wall_all": [
+    2.108514999918043,
+    2.0981620000384282,
+    2.0678680000401073,
+    2.033733999951437,
+    2.6309729998956755
+   ],
+   "bob_rss_mb": 1.6953125,
+   "sculta_wall_ms": 4.556910000019343,
+   "sculta_wall_all": [
+    4.61656899983609,
+    4.203613999834488,
+    4.443132999995214,
+    4.556910000019343,
+    4.822144999934608
+   ],
+   "sculta_rss_mb": 8.0078125,
+   "blender_objects": 1,
+   "blender_wall_ms": 591.9881570000598,
+   "blender_wall_all": [
+    575.3462249999757,
+    640.8975179999743,
+    597.7351619999354,
+    586.331226999846,
+    591.9881570000598
+   ],
+   "blender_rss_mb": 218.2734375,
+   "blender_model_ms": 33.2553,
+   "bob_model_ms": 1.060977,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.4577643011888562
+   },
+   "sculta_model_ms": 1.4814640000000001,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.4577749840034206
+   },
+   "note": "",
+   "pipe_sha256": "6db3ea3337c10748d35e0d1d2ae6ac7fde247ba53224a4e73766c05f35721d88",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 189,
+     "verts": 133,
+     "edges": 393,
+     "faces": 262,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.4577643086894036,
+     "signed_volume": 0.4577643086894036,
+     "bbox_size": [
+      1.0,
+      1.0,
+      0.5
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 209,
+     "verts": 133,
+     "edges": 393,
+     "faces": 262,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.45777498690774626,
+     "signed_volume": 0.45777498690774626,
+     "bbox_size": [
+      1.0,
+      1.0,
+      0.5
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 496,
+     "verts": 133,
+     "edges": 393,
+     "faces": 262,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.4577749870607469,
+     "signed_volume": 0.4577749870607469,
+     "bbox_size": [
+      1.0,
+      0.5,
+      1.0
+     ]
+    }
+   },
+   "dvol_blender": 2.3343611249127214e-05,
+   "dvol_sculta": 2.334327701464938e-05,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "knob",
+   "origin": "new",
+   "part": "knob",
+   "bob_tokens": 67,
+   "bob_chars": 109,
+   "bpy_tokens": 96,
+   "bpy_chars": 182,
+   "bpy_tokens_with_header": 677,
+   "bpy_chars_with_header": 2016,
+   "bob_wall_ms": 4.5135689999824535,
+   "bob_wall_all": [
+    3.9656989999912184,
+    4.5135689999824535,
+    4.544366999880367,
+    4.03870599984657,
+    4.615076999925805
+   ],
+   "bob_rss_mb": 2.2578125,
+   "sculta_wall_ms": 8.803925999927742,
+   "sculta_wall_all": [
+    8.803925999927742,
+    8.788944000116317,
+    9.929897999882087,
+    7.837312999981805,
+    8.81644499986578
+   ],
+   "sculta_rss_mb": 8.61328125,
+   "blender_objects": 1,
+   "blender_wall_ms": 628.2705269998132,
+   "blender_wall_all": [
+    631.1035410001296,
+    611.878598000203,
+    642.5894989999961,
+    618.7647129997913,
+    628.2705269998132
+   ],
+   "blender_rss_mb": 222.65234375,
+   "blender_model_ms": 72.3815,
+   "bob_model_ms": 3.0964400000000003,
+   "bob_self": {
+    "watertight": true,
+    "components": 2,
+    "genus": 0,
+    "volume": 0.9991705544072457
+   },
+   "sculta_model_ms": 6.07553,
+   "sculta_self": {
+    "watertight": true,
+    "components": 2,
+    "genus": 0,
+    "volume": 0.9991705544072486
+   },
+   "note": "2 shells in every engine: the dome (sphere r=0.6 at z=0.5) reaches z=-0.1, below the hole start z=-0.05, so the shaft hole is a sealed internal void",
+   "pipe_sha256": "2aea5391310366f7fbdf7c26e304556009bc15c512de08a4b3a7cb978d732a30",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 722,
+     "verts": 530,
+     "edges": 1578,
+     "faces": 1052,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 2,
+     "genus": 0,
+     "volume": 0.9991705721358985,
+     "signed_volume": 0.9991705721358985,
+     "bbox_size": [
+      1.2000000476837158,
+      1.2000000476837158,
+      1.200000025331974
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 706,
+     "verts": 530,
+     "edges": 1578,
+     "faces": 1052,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 2,
+     "genus": 0,
+     "volume": 0.9991705718835052,
+     "signed_volume": 0.9991705718835052,
+     "bbox_size": [
+      1.2000000476837158,
+      1.2000000476837158,
+      1.200000025331974
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 2031,
+     "verts": 530,
+     "edges": 1578,
+     "faces": 1052,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 2,
+     "genus": 0,
+     "volume": 0.9991702603373773,
+     "signed_volume": 0.9991702603373773,
+     "bbox_size": [
+      1.2000000476837158,
+      1.2000000476837158,
+      1.2000000476837158
+     ]
+    }
+   },
+   "dvol_blender": -2.9431398578352003e-07,
+   "dvol_sculta": 1.7490767190379442e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "l_bracket",
+   "origin": "sculta_ref",
+   "part": "bracket",
+   "bob_tokens": 142,
+   "bob_chars": 238,
+   "bpy_tokens": 176,
+   "bpy_chars": 309,
+   "bpy_tokens_with_header": 722,
+   "bpy_chars_with_header": 2001,
+   "bob_wall_ms": 2.3117760001696297,
+   "bob_wall_all": [
+    2.802194999958374,
+    2.108421000002636,
+    2.3117760001696297,
+    2.353318999894327,
+    2.0703330001197173
+   ],
+   "bob_rss_mb": 1.6953125,
+   "sculta_wall_ms": 3.649582000207374,
+   "sculta_wall_all": [
+    3.458808000004865,
+    3.3648920000359794,
+    3.649582000207374,
+    4.126123000105508,
+    3.8969140000517655
+   ],
+   "sculta_rss_mb": 7.6640625,
+   "blender_objects": 1,
+   "blender_wall_ms": 586.6683850001664,
+   "blender_wall_all": [
+    669.6877139997923,
+    586.6683850001664,
+    587.1425469999849,
+    583.2357690001118,
+    582.1094410000569
+   ],
+   "blender_rss_mb": 217.35546875,
+   "blender_model_ms": 38.1448,
+   "bob_model_ms": 1.128649,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 2,
+    "volume": 1.283368569335936
+   },
+   "sculta_model_ms": 1.678715,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 2,
+    "volume": 1.2833685693359382
+   },
+   "note": "ref uses 24-segment holes, .pipe 48",
+   "pipe_sha256": "83036eea2ef232ddf7f8be1060f9cee17bcbfb55eba6ef848b87f83a0aec1f74",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 422,
+     "verts": 205,
+     "edges": 621,
+     "faces": 414,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 2,
+     "volume": 1.2833685049936483,
+     "signed_volume": 1.2833685049936483,
+     "bbox_size": [
+      2.0,
+      1.0,
+      2.0
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 424,
+     "verts": 206,
+     "edges": 624,
+     "faces": 416,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 2,
+     "volume": 1.2833685049936474,
+     "signed_volume": 1.2833685049936474,
+     "bbox_size": [
+      2.0,
+      1.0,
+      2.0
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 342,
+     "verts": 115,
+     "edges": 351,
+     "faces": 234,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 2,
+     "volume": 1.2847085125639142,
+     "signed_volume": 1.2847085125639142,
+     "bbox_size": [
+      2.0,
+      2.0,
+      1.0
+     ]
+    }
+   },
+   "dvol_blender": 0.0010440829392225838,
+   "dvol_sculta": -5.013547171525408e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "lens_cap",
+   "origin": "new",
+   "part": "cap",
+   "bob_tokens": 34,
+   "bob_chars": 68,
+   "bpy_tokens": 76,
+   "bpy_chars": 156,
+   "bpy_tokens_with_header": 657,
+   "bpy_chars_with_header": 1990,
+   "bob_wall_ms": 3.216661000124077,
+   "bob_wall_all": [
+    3.2127199999649747,
+    3.1141010001647373,
+    3.2246119999399525,
+    3.2715840000037133,
+    3.216661000124077
+   ],
+   "bob_rss_mb": 2.2578125,
+   "sculta_wall_ms": 5.675040999904013,
+   "sculta_wall_all": [
+    6.276227999933326,
+    5.612141000028714,
+    5.535844000178258,
+    5.675040999904013,
+    6.085937000079866
+   ],
+   "sculta_rss_mb": 8.5546875,
+   "blender_objects": 1,
+   "blender_wall_ms": 571.1514179999995,
+   "blender_wall_all": [
+    560.3015000001506,
+    568.9508489999753,
+    576.378762000104,
+    578.8017099998797,
+    571.1514179999995
+   ],
+   "blender_rss_mb": 229.12109375,
+   "blender_model_ms": 61.864,
+   "bob_model_ms": 2.125114,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.558523105876482
+   },
+   "sculta_model_ms": 3.181686,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.5585231058764827
+   },
+   "note": "",
+   "pipe_sha256": "9c97c44d3162a34be3f9d21a96bd0480bb5cbeb290a48275491cbe3033863a9f",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 578,
+     "verts": 514,
+     "edges": 1536,
+     "faces": 1024,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.5585230335968234,
+     "signed_volume": 0.5585230335968234,
+     "bbox_size": [
+      2.0,
+      2.0,
+      1.0
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 578,
+     "verts": 514,
+     "edges": 1536,
+     "faces": 1024,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.5585230329349504,
+     "signed_volume": 0.5585230329349504,
+     "bbox_size": [
+      2.0,
+      2.0,
+      1.0
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 2048,
+     "verts": 514,
+     "edges": 1536,
+     "faces": 1024,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.5585228027046835,
+     "signed_volume": 0.5585228027046835,
+     "bbox_size": [
+      1.9999987483024597,
+      1.0,
+      1.9999993443489075
+     ]
+    }
+   },
+   "dvol_blender": -5.428097698463071e-07,
+   "dvol_sculta": -1.3059716030561482e-07,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "mirrored_bracket",
+   "origin": "new",
+   "part": "bracket",
+   "bob_tokens": 84,
+   "bob_chars": 135,
+   "bpy_tokens": 122,
+   "bpy_chars": 248,
+   "bpy_tokens_with_header": 703,
+   "bpy_chars_with_header": 2082,
+   "bob_wall_ms": 2.038351999999577,
+   "bob_wall_all": [
+    2.009948000022632,
+    2.036825000004683,
+    2.0391089999520773,
+    2.038351999999577,
+    2.2160080000048765
+   ],
+   "bob_rss_mb": 1.4453125,
+   "sculta_wall_ms": 3.2740350000040053,
+   "sculta_wall_all": [
+    3.2313540000359353,
+    3.2939959999112034,
+    3.2088169998587546,
+    3.2740350000040053,
+    3.3167199999297736
+   ],
+   "sculta_rss_mb": 7.609375,
+   "blender_objects": 1,
+   "blender_wall_ms": 564.1577910000706,
+   "blender_wall_all": [
+    564.1577910000706,
+    557.9007849999016,
+    561.6707989997849,
+    567.3368179998306,
+    564.4388749999507
+   ],
+   "blender_rss_mb": 217.71875,
+   "blender_model_ms": 33.6746,
+   "bob_model_ms": 1.067995,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 2,
+    "volume": 0.21404907893445047
+   },
+   "sculta_model_ms": 1.1713170000000002,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 2,
+    "volume": 0.2140490789344508
+   },
+   "note": "",
+   "pipe_sha256": "908fe1f79be9032e704d331baf46dab659dab2f06ce20a1fe05e0cb3de8751e0",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 266,
+     "verts": 122,
+     "edges": 372,
+     "faces": 248,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 2,
+     "volume": 0.21404908666830466,
+     "signed_volume": 0.21404908666830466,
+     "bbox_size": [
+      3.299999952316284,
+      0.6000000238418579,
+      0.20000000298023224
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 300,
+     "verts": 154,
+     "edges": 468,
+     "faces": 312,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 2,
+     "volume": 0.21404908666830458,
+     "signed_volume": 0.21404908666830458,
+     "bbox_size": [
+      3.299999952316284,
+      0.6000000238418579,
+      0.20000000298023224
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 368,
+     "verts": 128,
+     "edges": 390,
+     "faces": 260,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 2,
+     "volume": 0.21404908779192677,
+     "signed_volume": 0.21404908779192677,
+     "bbox_size": [
+      3.299999952316284,
+      0.20000000298023224,
+      0.6000000238418579
+     ]
+    }
+   },
+   "dvol_blender": 4.138058594813563e-08,
+   "dvol_sculta": 3.6131218836254014e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "pedestal_bowl",
+   "origin": "sculta_ref",
+   "part": "body",
+   "bob_tokens": 100,
+   "bob_chars": 130,
+   "bpy_tokens": 425,
+   "bpy_chars": 958,
+   "bpy_tokens_with_header": 971,
+   "bpy_chars_with_header": 2650,
+   "bob_wall_ms": 1.4033479999397969,
+   "bob_wall_all": [
+    1.4103710000199499,
+    1.359699999966324,
+    1.4408489998913865,
+    1.4033479999397969,
+    1.383519000000888
+   ],
+   "bob_rss_mb": 1.6328125,
+   "sculta_wall_ms": 3.637975000174265,
+   "sculta_wall_all": [
+    3.789628000049561,
+    3.1442670001524675,
+    3.637975000174265,
+    3.66636900002959,
+    3.6029200000484707
+   ],
+   "sculta_rss_mb": 7.1484375,
+   "blender_objects": 1,
+   "blender_wall_ms": 551.976710999952,
+   "blender_wall_all": [
+    545.9205170000132,
+    551.976710999952,
+    543.5893859998941,
+    562.3967720000564,
+    552.7664389999245
+   ],
+   "blender_rss_mb": 215.27734375,
+   "blender_model_ms": 1.2231,
+   "bob_model_ms": 0.11701099999999999,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.5820127103248858
+   },
+   "sculta_model_ms": 1.2298,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.5820127103248852
+   },
+   "note": "ref inner profile (0.30, 0.70) and 48 segs; .pipe (0.27, 0.70) and 64 segs",
+   "pipe_sha256": "bd4bcd3436eac783cc9f2df80380b5f148189625af2ba89b2aea2e5b791bad5f",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 1025,
+     "verts": 513,
+     "edges": 1533,
+     "faces": 1022,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.5820126366811005,
+     "signed_volume": 0.5820126366811005,
+     "bbox_size": [
+      2.0,
+      2.0,
+      1.2999999523162842
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 1026,
+     "verts": 514,
+     "edges": 1536,
+     "faces": 1024,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.5820126349612035,
+     "signed_volume": 0.5820126349612035,
+     "bbox_size": [
+      2.0,
+      2.0,
+      1.2999999523162842
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 1154,
+     "verts": 386,
+     "edges": 1152,
+     "faces": 768,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.55365547948989,
+     "signed_volume": 0.55365547948989,
+     "bbox_size": [
+      2.0,
+      1.2999999523162842,
+      2.0
+     ]
+    }
+   },
+   "dvol_blender": -0.04872270026399671,
+   "dvol_sculta": -1.2948803515425354e-07,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "pegboard",
+   "origin": "new",
+   "part": "board",
+   "bob_tokens": 109,
+   "bob_chars": 163,
+   "bpy_tokens": 123,
+   "bpy_chars": 361,
+   "bpy_tokens_with_header": 704,
+   "bpy_chars_with_header": 2195,
+   "bob_wall_ms": 3.8491109999085893,
+   "bob_wall_all": [
+    3.9470629999414086,
+    3.8491109999085893,
+    4.067069000029733,
+    3.29310400002214,
+    3.4343939998962014
+   ],
+   "bob_rss_mb": 2.12890625,
+   "sculta_wall_ms": 7.403523999983008,
+   "sculta_wall_all": [
+    6.9441260000076,
+    7.472420000112834,
+    6.835336999984065,
+    7.545689999915339,
+    7.403523999983008
+   ],
+   "sculta_rss_mb": 8.37109375,
+   "blender_objects": 1,
+   "blender_wall_ms": 731.3347469998916,
+   "blender_wall_all": [
+    769.3938019999678,
+    742.3714990000008,
+    699.6667720000005,
+    682.2360569999546,
+    731.3347469998916
+   ],
+   "blender_rss_mb": 222.0,
+   "blender_model_ms": 136.4468,
+   "bob_model_ms": 2.3255429999999997,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 14,
+    "volume": 1.145138503136142
+   },
+   "sculta_model_ms": 4.728736,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 14,
+    "volume": 1.1451385031361476
+   },
+   "note": "",
+   "pipe_sha256": "2fe75c54cbfa350361cb24ba9cf7ccda50896e05fc39346b42ab7fa4545277f5",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 920,
+     "verts": 456,
+     "edges": 1446,
+     "faces": 964,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 14,
+     "volume": 1.1451385302380814,
+     "signed_volume": 1.1451385302380814,
+     "bbox_size": [
+      3.0,
+      2.0,
+      0.20000000298023224
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 922,
+     "verts": 458,
+     "edges": 1452,
+     "faces": 968,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 14,
+     "volume": 1.14513853023808,
+     "signed_volume": 1.14513853023808,
+     "bbox_size": [
+      3.0,
+      2.0,
+      0.20000000298023224
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 1370,
+     "verts": 457,
+     "edges": 1449,
+     "faces": 966,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 14,
+     "volume": 1.1451385170143227,
+     "signed_volume": 1.1451385170143227,
+     "bbox_size": [
+      3.0,
+      0.20000000298023224,
+      2.0
+     ]
+    }
+   },
+   "dvol_blender": 1.2119215768846289e-08,
+   "dvol_sculta": 2.3666952034978187e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "pipe_elbow",
+   "origin": "new",
+   "part": "elbow",
+   "bob_tokens": 90,
+   "bob_chars": 161,
+   "bpy_tokens": 112,
+   "bpy_chars": 206,
+   "bpy_tokens_with_header": 693,
+   "bpy_chars_with_header": 2040,
+   "bob_wall_ms": 4.491492999932234,
+   "bob_wall_all": [
+    4.386137999972561,
+    4.516569000088566,
+    6.213022000110868,
+    4.294565999998667,
+    4.491492999932234
+   ],
+   "bob_rss_mb": 2.87890625,
+   "sculta_wall_ms": 12.864890999935596,
+   "sculta_wall_all": [
+    12.864890999935596,
+    13.818666999895868,
+    11.785769999960394,
+    13.799765999920055,
+    12.82413900003121
+   ],
+   "sculta_rss_mb": 9.31640625,
+   "blender_objects": 1,
+   "blender_wall_ms": 671.6992960000425,
+   "blender_wall_all": [
+    675.4974550001407,
+    696.1664820000806,
+    664.4271259999641,
+    652.1662630000264,
+    671.6992960000425
+   ],
+   "blender_rss_mb": 239.32421875,
+   "blender_model_ms": 117.1355,
+   "bob_model_ms": 2.866412,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 3.096642732219078
+   },
+   "sculta_model_ms": 9.378289,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 3.0966427322190775
+   },
+   "note": "",
+   "pipe_sha256": "3d4f5ddc968cd6d8e214c96ec83ae5fcacbe25cabc679719bb9bc70126774b20",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 533,
+     "verts": 420,
+     "edges": 1254,
+     "faces": 836,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 3.0966426756052696,
+     "signed_volume": 3.0966426756052696,
+     "bbox_size": [
+      2.5,
+      2.5,
+      1.0
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 537,
+     "verts": 420,
+     "edges": 1254,
+     "faces": 836,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 3.096642675621316,
+     "signed_volume": 3.096642675621316,
+     "bbox_size": [
+      2.5,
+      2.5,
+      1.0
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 2114,
+     "verts": 428,
+     "edges": 1278,
+     "faces": 852,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 3.0966428666087817,
+     "signed_volume": 3.0966428666087817,
+     "bbox_size": [
+      2.5000001788139343,
+      1.0000000596046448,
+      2.5
+     ]
+    }
+   },
+   "dvol_blender": 4.3398517501384654e-08,
+   "dvol_sculta": -1.8277136540073795e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "pipe_tee",
+   "origin": "sculta_ref",
+   "part": "junction",
+   "bob_tokens": 106,
+   "bob_chars": 268,
+   "bpy_tokens": 168,
+   "bpy_chars": 346,
+   "bpy_tokens_with_header": 714,
+   "bpy_chars_with_header": 2038,
+   "bob_wall_ms": 10.982284999954572,
+   "bob_wall_all": [
+    12.06010900000365,
+    9.427833000017927,
+    10.982284999954572,
+    11.601781000081246,
+    8.630206999896473
+   ],
+   "bob_rss_mb": 2.9453125,
+   "sculta_wall_ms": 14.019885000152499,
+   "sculta_wall_all": [
+    14.019885000152499,
+    14.59253500001978,
+    14.59648200011543,
+    13.521689999834052,
+    13.950708000038503
+   ],
+   "sculta_rss_mb": 9.23828125,
+   "blender_objects": 1,
+   "blender_wall_ms": 623.4921259999737,
+   "blender_wall_all": [
+    623.4921259999737,
+    638.4318129998974,
+    604.9746200001209,
+    615.9337169999617,
+    630.0942169998507
+   ],
+   "blender_rss_mb": 219.5859375,
+   "blender_model_ms": 67.0185,
+   "bob_model_ms": 6.418007,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 2,
+    "volume": 3.130245142357529
+   },
+   "sculta_model_ms": 11.528612,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 2,
+    "volume": 3.130245142357467
+   },
+   "note": "ref uses 32 segments, .pipe 96",
+   "pipe_sha256": "2ed4cedd8042241f224224bea631ae6bc094e79ced6702e0534781e8086029fb",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 1758,
+     "verts": 884,
+     "edges": 2658,
+     "faces": 1772,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 2,
+     "volume": 3.1302452037260005,
+     "signed_volume": 3.1302452037260005,
+     "bbox_size": [
+      4.0,
+      1.2000000476837158,
+      2.600000023841858
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 1770,
+     "verts": 888,
+     "edges": 2670,
+     "faces": 1780,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 2,
+     "volume": 3.130245204730783,
+     "signed_volume": 3.130245204730783,
+     "bbox_size": [
+      4.0,
+      1.2000000476837158,
+      2.600000023841858
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 880,
+     "verts": 292,
+     "edges": 882,
+     "faces": 588,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 2,
+     "volume": 3.1132722247459292,
+     "signed_volume": 3.1132722247459292,
+     "bbox_size": [
+      4.0,
+      2.6000002026557922,
+      1.2000000476837158
+     ]
+    }
+   },
+   "dvol_blender": -0.005422232713319223,
+   "dvol_sculta": 1.9925996617057313e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "shelled_box",
+   "origin": "new",
+   "part": "tray",
+   "bob_tokens": 25,
+   "bob_chars": 43,
+   "bpy_tokens": 154,
+   "bpy_chars": 407,
+   "bpy_tokens_with_header": 735,
+   "bpy_chars_with_header": 2241,
+   "bob_wall_ms": 0.9517000000869302,
+   "bob_wall_all": [
+    0.9911239999382815,
+    0.9517000000869302,
+    0.9603109999716253,
+    0.9444019999591546,
+    0.8988750000753498
+   ],
+   "bob_rss_mb": 1.0703125,
+   "sculta_wall_ms": 2.209070000162683,
+   "sculta_wall_all": [
+    2.7220490001127473,
+    2.078413000162982,
+    2.2402619999866147,
+    2.209070000162683,
+    2.162329000157115
+   ],
+   "sculta_rss_mb": 7.46875,
+   "blender_objects": 1,
+   "blender_wall_ms": 550.3229280000141,
+   "blender_wall_all": [
+    550.3229280000141,
+    541.8540579998989,
+    561.4444459999959,
+    557.1979999999712,
+    547.6149189998978
+   ],
+   "blender_rss_mb": 214.92578125,
+   "blender_model_ms": 1.0982,
+   "bob_model_ms": 0.14782599999999999,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.3962879999999999
+   },
+   "sculta_model_ms": 0.30487,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.396288
+   },
+   "note": "",
+   "pipe_sha256": "7050ad55f6a38f2f47943c7894b5469985b2ab2cf9b226581bb01e876b3046d4",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 48,
+     "verts": 16,
+     "edges": 42,
+     "faces": 28,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.39628805916214005,
+     "signed_volume": 0.39628805916214005,
+     "bbox_size": [
+      2.0,
+      1.2000000476837158,
+      0.5
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 48,
+     "verts": 16,
+     "edges": 42,
+     "faces": 28,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.3962880591621404,
+     "signed_volume": 0.3962880591621404,
+     "bbox_size": [
+      2.0,
+      1.2000000476837158,
+      0.5
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 48,
+     "verts": 16,
+     "edges": 42,
+     "faces": 28,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.3962879527797667,
+     "signed_volume": 0.3962879527797667,
+     "bbox_size": [
+      2.0,
+      0.5,
+      1.2000000476837158
+     ]
+    }
+   },
+   "dvol_blender": -1.1915635402426029e-07,
+   "dvol_sculta": 1.4929076950202726e-07,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "slotted_block",
+   "origin": "sculta_ref",
+   "part": "guide",
+   "bob_tokens": 84,
+   "bob_chars": 154,
+   "bpy_tokens": 121,
+   "bpy_chars": 232,
+   "bpy_tokens_with_header": 667,
+   "bpy_chars_with_header": 1924,
+   "bob_wall_ms": 2.1124840000084077,
+   "bob_wall_all": [
+    1.7371989999901416,
+    2.240696999933789,
+    2.2371649999968213,
+    1.5907590000097116,
+    2.1124840000084077
+   ],
+   "bob_rss_mb": 1.5703125,
+   "sculta_wall_ms": 3.449730000056661,
+   "sculta_wall_all": [
+    3.3843979999801377,
+    3.3434460001444677,
+    3.6125920000813494,
+    4.193075999864959,
+    3.449730000056661
+   ],
+   "sculta_rss_mb": 7.72265625,
+   "blender_objects": 1,
+   "blender_wall_ms": 589.250131999961,
+   "blender_wall_all": [
+    589.250131999961,
+    573.6427439999261,
+    644.0004680000584,
+    576.7444840000735,
+    611.9543560000693
+   ],
+   "blender_rss_mb": 216.84765625,
+   "blender_model_ms": 20.2954,
+   "bob_model_ms": 0.9872139999999999,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 5.307931438681766
+   },
+   "sculta_model_ms": 1.567845,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 5.307931438681756
+   },
+   "note": "ref hole 24 segments, .pipe 64",
+   "pipe_sha256": "bfc40207829be091b025561c8e6e57f07484b31d52908c4ea6922e38c448e860",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 304,
+     "verts": 144,
+     "edges": 432,
+     "faces": 288,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 5.307931658887409,
+     "signed_volume": 5.307931658887409,
+     "bbox_size": [
+      3.0,
+      2.0,
+      1.2000000476837158
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 306,
+     "verts": 145,
+     "edges": 435,
+     "faces": 290,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 5.307931658887413,
+     "signed_volume": 5.307931658887413,
+     "bbox_size": [
+      3.0,
+      2.0,
+      1.2000000476837158
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 192,
+     "verts": 64,
+     "edges": 192,
+     "faces": 128,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 5.311771638043044,
+     "signed_volume": 5.311771638043044,
+     "bbox_size": [
+      3.0,
+      1.2000000476837158,
+      2.0
+     ]
+    }
+   },
+   "dvol_blender": 0.0007234832261193856,
+   "dvol_sculta": 4.148615127190938e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "spool",
+   "origin": "new",
+   "part": "spool",
+   "bob_tokens": 83,
+   "bob_chars": 146,
+   "bpy_tokens": 90,
+   "bpy_chars": 180,
+   "bpy_tokens_with_header": 671,
+   "bpy_chars_with_header": 2014,
+   "bob_wall_ms": 3.3146929999929853,
+   "bob_wall_all": [
+    3.3146929999929853,
+    4.39761699999508,
+    3.2651920000716927,
+    3.415049000068393,
+    3.270321999934822
+   ],
+   "bob_rss_mb": 1.8203125,
+   "sculta_wall_ms": 5.693902000075468,
+   "sculta_wall_all": [
+    5.700825000076293,
+    5.716171999893049,
+    5.693902000075468,
+    5.64766000002237,
+    5.007715999909124
+   ],
+   "sculta_rss_mb": 8.01171875,
+   "blender_objects": 1,
+   "blender_wall_ms": 634.7704870001962,
+   "blender_wall_all": [
+    732.1699229999012,
+    655.4050930001267,
+    609.1411370000515,
+    614.5966340000086,
+    634.7704870001962
+   ],
+   "blender_rss_mb": 220.6328125,
+   "blender_model_ms": 64.4333,
+   "bob_model_ms": 1.910828,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 1.0003684754503592
+   },
+   "sculta_model_ms": 3.278628,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 1.0003684754503652
+   },
+   "note": "",
+   "pipe_sha256": "8d9bc01463ed57c5777f3af5ac5e8afd2e8800371de83ce9441661d4596565c1",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 704,
+     "verts": 352,
+     "edges": 1056,
+     "faces": 704,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 1.0003686001007717,
+     "signed_volume": 1.0003686001007717,
+     "bbox_size": [
+      2.0,
+      2.0,
+      1.100000023841858
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 708,
+     "verts": 356,
+     "edges": 1068,
+     "faces": 712,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 1.0003686001007703,
+     "signed_volume": 1.0003686001007703,
+     "bbox_size": [
+      2.0,
+      2.0,
+      1.100000023841858
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 1056,
+     "verts": 352,
+     "edges": 1056,
+     "faces": 704,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 1.0003686017261089,
+     "signed_volume": 1.0003686017261089,
+     "bbox_size": [
+      2.0,
+      1.100000023841858,
+      2.0
+     ]
+    }
+   },
+   "dvol_blender": 1.2622923725948245e-07,
+   "dvol_sculta": 1.2460449740580075e-07,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "step_block",
+   "origin": "new",
+   "part": "stairs",
+   "bob_tokens": 89,
+   "bob_chars": 141,
+   "bpy_tokens": 108,
+   "bpy_chars": 181,
+   "bpy_tokens_with_header": 689,
+   "bpy_chars_with_header": 2015,
+   "bob_wall_ms": 0.8435429999735788,
+   "bob_wall_all": [
+    0.8821960000204854,
+    0.8201000000553904,
+    0.7791340001404023,
+    0.8435429999735788,
+    0.8809860000837944
+   ],
+   "bob_rss_mb": 1.1953125,
+   "sculta_wall_ms": 1.992262999920058,
+   "sculta_wall_all": [
+    2.0891379999739,
+    1.9623960001808882,
+    1.992262999920058,
+    1.9629549999535811,
+    2.532363999989684
+   ],
+   "sculta_rss_mb": 7.16796875,
+   "blender_objects": 1,
+   "blender_wall_ms": 551.5588810001191,
+   "blender_wall_all": [
+    563.2278660000338,
+    545.2547209999921,
+    548.4343830000853,
+    625.6057489999876,
+    551.5588810001191
+   ],
+   "blender_rss_mb": 216.8359375,
+   "blender_model_ms": 10.1538,
+   "bob_model_ms": 0.24764999999999998,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 1.8000000000000005
+   },
+   "sculta_model_ms": 0.314843,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 1.7999999999999996
+   },
+   "note": "",
+   "pipe_sha256": "3a46ddfb010736133f9924f8fe75c8d86838050401e9182c4ba173ab40cab2e9",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 52,
+     "verts": 18,
+     "edges": 48,
+     "faces": 32,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 1.8000000119209296,
+     "signed_volume": 1.8000000119209296,
+     "bbox_size": [
+      3.0,
+      1.0,
+      0.8999999761581421
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 56,
+     "verts": 20,
+     "edges": 54,
+     "faces": 36,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 1.8000000119209285,
+     "signed_volume": 1.8000000119209285,
+     "bbox_size": [
+      3.0,
+      1.0,
+      0.8999999761581421
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 74,
+     "verts": 20,
+     "edges": 54,
+     "faces": 36,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 1.8000000119209287,
+     "signed_volume": 1.8000000119209287,
+     "bbox_size": [
+      3.0,
+      0.8999999761581421,
+      1.0
+     ]
+    }
+   },
+   "dvol_blender": 6.62273791363077e-09,
+   "dvol_sculta": 6.622737790272656e-09,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "stepped_shaft",
+   "origin": "sculta_ref",
+   "part": "shaft",
+   "bob_tokens": 118,
+   "bob_chars": 139,
+   "bpy_tokens": 321,
+   "bpy_chars": 664,
+   "bpy_tokens_with_header": 867,
+   "bpy_chars_with_header": 2356,
+   "bob_wall_ms": 1.511842000127217,
+   "bob_wall_all": [
+    2.1286769999733224,
+    1.511842000127217,
+    1.5098260000740993,
+    1.5243249999912223,
+    1.4170599999943079
+   ],
+   "bob_rss_mb": 1.6953125,
+   "sculta_wall_ms": 4.315007000059268,
+   "sculta_wall_all": [
+    4.271413999958895,
+    4.576792999841928,
+    4.530873000021529,
+    4.315007000059268,
+    3.7293120001322677
+   ],
+   "sculta_rss_mb": 7.26171875,
+   "blender_objects": 1,
+   "blender_wall_ms": 623.2380960000228,
+   "blender_wall_all": [
+    615.8387780001249,
+    617.9242119999344,
+    623.2380960000228,
+    660.6477139998788,
+    684.114480000062
+   ],
+   "blender_rss_mb": 220.8359375,
+   "blender_model_ms": 66.1316,
+   "bob_model_ms": 0.129426,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 3.596052844410931
+   },
+   "sculta_model_ms": 1.9750280000000002,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 3.596052844410955
+   },
+   "note": "ref 32 segments, .pipe 64",
+   "pipe_sha256": "35c9f739439fdc48ca535ae4999fd028b76d6db4c15cb3f56322754fbedfb69a",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 1281,
+     "verts": 641,
+     "edges": 1917,
+     "faces": 1278,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 3.5960528992843406,
+     "signed_volume": 3.5960528992843406,
+     "bbox_size": [
+      1.7999999523162842,
+      1.7999999523162842,
+      3.5999999046325684
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 1282,
+     "verts": 642,
+     "edges": 1920,
+     "faces": 1280,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 3.5960528992843432,
+     "signed_volume": 3.5960528992843432,
+     "bbox_size": [
+      1.7999999523162842,
+      1.7999999523162842,
+      3.5999999046325684
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 960,
+     "verts": 320,
+     "edges": 954,
+     "faces": 636,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 3.578736875283952,
+     "signed_volume": 3.578736875283952,
+     "bbox_size": [
+      1.7999999523162842,
+      3.6000001430511475,
+      1.7999999523162842
+     ]
+    }
+   },
+   "dvol_blender": -0.004815271041940321,
+   "dvol_sculta": 1.5259345290700293e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "subdiv_blob",
+   "origin": "new",
+   "part": "blob",
+   "bob_tokens": 43,
+   "bob_chars": 70,
+   "bpy_tokens": 89,
+   "bpy_chars": 209,
+   "bpy_tokens_with_header": 670,
+   "bpy_chars_with_header": 2043,
+   "bob_wall_ms": 1.5044219999253983,
+   "bob_wall_all": [
+    1.6144689998327522,
+    0.9400469998581684,
+    0.886062000063248,
+    1.5044219999253983,
+    1.5965509999205096
+   ],
+   "bob_rss_mb": 1.3203125,
+   "sculta_wall_ms": 3.7427670001761726,
+   "sculta_wall_all": [
+    3.987010000173541,
+    3.512280999984796,
+    3.8336489999437617,
+    3.7427670001761726,
+    3.3714129999680154
+   ],
+   "sculta_rss_mb": 7.3046875,
+   "blender_objects": 1,
+   "blender_wall_ms": 561.9798720001654,
+   "blender_wall_all": [
+    561.9798720001654,
+    619.1227510000772,
+    546.7084950000753,
+    557.3855290001575,
+    567.0709250000527
+   ],
+   "blender_rss_mb": 216.8359375,
+   "blender_model_ms": 4.797,
+   "bob_model_ms": 0.235441,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.5683540789406222
+   },
+   "sculta_model_ms": 1.078912,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.6074779366538479
+   },
+   "note": "Catmull-Clark depends on the boolean's cage face layout, which differs per engine (Bob 0.569, Sculta 0.607, Blender 0.467); none is wrong, but the shape is engine-dependent",
+   "pipe_sha256": "9ae9c2cfe7bf74e30dfcb51f58caaf527e7dcf3f335f315eb90c41e544f39eb8",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 226,
+     "verts": 226,
+     "edges": 672,
+     "faces": 448,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.5683540760201379,
+     "signed_volume": 0.5683540760201379,
+     "bbox_size": [
+      0.908203125,
+      0.908203125,
+      1.5027777552604675
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 406,
+     "verts": 322,
+     "edges": 960,
+     "faces": 640,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.6074779307066119,
+     "signed_volume": 0.6074779307066119,
+     "bbox_size": [
+      0.9548611044883728,
+      0.9548611044883728,
+      1.4848379492759705
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 832,
+     "verts": 210,
+     "edges": 624,
+     "faces": 416,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.46704455630561503,
+     "signed_volume": 0.46704455630561503,
+     "bbox_size": [
+      0.8863390684127808,
+      1.502778023481369,
+      0.886339008808136
+     ]
+    }
+   },
+   "dvol_blender": -0.17825071797468578,
+   "dvol_sculta": 0.06883710914666834,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "subdiv_mug",
+   "origin": "sculta_ref",
+   "part": "mug",
+   "bob_tokens": 97,
+   "bob_chars": 186,
+   "bpy_tokens": 527,
+   "bpy_chars": 1301,
+   "bpy_tokens_with_header": 1073,
+   "bpy_chars_with_header": 2993,
+   "bob_wall_ms": 4.749381000010544,
+   "bob_wall_all": [
+    5.271665000009307,
+    5.084342999907676,
+    4.749381000010544,
+    3.9982060000056663,
+    4.550511999923401
+   ],
+   "bob_rss_mb": 2.3203125,
+   "sculta_wall_ms": 5.923155000118641,
+   "sculta_wall_all": [
+    8.522881999851961,
+    5.871772000091369,
+    5.923155000118641,
+    5.113692000122683,
+    7.588631999851714
+   ],
+   "sculta_rss_mb": 8.54296875,
+   "blender_objects": 1,
+   "blender_wall_ms": 637.3631819999446,
+   "blender_wall_all": [
+    713.6386190002213,
+    622.5264849999803,
+    637.3631819999446,
+    686.273114999949,
+    631.52604600009
+   ],
+   "blender_rss_mb": 218.47265625,
+   "blender_model_ms": 37.8842,
+   "bob_model_ms": 2.944592,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 0.6894545578376986
+   },
+   "sculta_model_ms": 4.274213,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 0.6894337187254145
+   },
+   "note": "ref handle is a different ellipse (rz=0.35, 16x12 tube) on a 32-segment cup; the .pipe handle (rz=0.27, ends sunk 0.05 into the wall at x=0.55) spans the prompt's z 0.35..1.05 and reaches x=1.05",
+   "pipe_sha256": "82501a59384affd8a5b3e4c7a6a969eb4d860cced9b4b03d569b452bddf30cf8",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 858,
+     "verts": 566,
+     "edges": 1698,
+     "faces": 1132,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 0.6894545515865818,
+     "signed_volume": 0.6894545515865818,
+     "bbox_size": [
+      1.6504147052764893,
+      1.2000000476837158,
+      1.399999976158142
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 756,
+     "verts": 468,
+     "edges": 1404,
+     "faces": 936,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 0.6894337130623376,
+     "signed_volume": 0.6894337130623376,
+     "bbox_size": [
+      1.6509335041046143,
+      1.2000000476837158,
+      1.399999976158142
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 1184,
+     "verts": 332,
+     "edges": 996,
+     "faces": 664,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 0.6883673725565514,
+     "signed_volume": 0.6883673725565514,
+     "bbox_size": [
+      1.6500000953674316,
+      1.399999976158142,
+      1.2000000476837158
+     ]
+    }
+   },
+   "dvol_blender": -0.0015768773573081245,
+   "dvol_sculta": -3.023371899431906e-05,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "table_frame",
+   "origin": "sculta_ref",
+   "part": "table",
+   "bob_tokens": 106,
+   "bob_chars": 160,
+   "bpy_tokens": 95,
+   "bpy_chars": 176,
+   "bpy_tokens_with_header": 641,
+   "bpy_chars_with_header": 1868,
+   "bob_wall_ms": 1.0244029999739723,
+   "bob_wall_all": [
+    1.7769559999578632,
+    1.0244029999739723,
+    1.0278299998844886,
+    1.014804000078584,
+    0.9631570001147338
+   ],
+   "bob_rss_mb": 1.1953125,
+   "sculta_wall_ms": 2.4132080000072165,
+   "sculta_wall_all": [
+    2.4132080000072165,
+    2.27456900006473,
+    2.2139320001315355,
+    2.943747000017538,
+    2.9088070000398147
+   ],
+   "sculta_rss_mb": 7.3203125,
+   "blender_objects": 1,
+   "blender_wall_ms": 658.0426210000496,
+   "blender_wall_all": [
+    583.185751999963,
+    667.0501920000333,
+    659.0917160001482,
+    658.0426210000496,
+    593.0646659999184
+   ],
+   "blender_rss_mb": 216.5390625,
+   "blender_model_ms": 14.5611,
+   "bob_model_ms": 0.310529,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.4538879999999998
+   },
+   "sculta_model_ms": 0.34848399999999996,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 0,
+    "volume": 0.45388800000000057
+   },
+   "note": "",
+   "pipe_sha256": "811371120f1bb4a34ef14841d0e2b38cf700e138242fa3362b2ccb86af9d9637",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 120,
+     "verts": 40,
+     "edges": 114,
+     "faces": 76,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.45388804151916573,
+     "signed_volume": 0.45388804151916573,
+     "bbox_size": [
+      2.4000000953674316,
+      1.399999976158142,
+      1.0
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 120,
+     "verts": 40,
+     "edges": 114,
+     "faces": 76,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.45388804151916645,
+     "signed_volume": 0.45388804151916645,
+     "bbox_size": [
+      2.4000000953674316,
+      1.399999976158142,
+      1.0
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 120,
+     "verts": 40,
+     "edges": 114,
+     "faces": 76,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 0,
+     "volume": 0.45388800375366134,
+     "signed_volume": 0.45388800375366134,
+     "bbox_size": [
+      2.4000000953674316,
+      1.0,
+      1.399999976158142
+     ]
+    }
+   },
+   "dvol_blender": 8.270017158981622e-09,
+   "dvol_sculta": 9.147447533375318e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "torus_link",
+   "origin": "new",
+   "part": "chain",
+   "bob_tokens": 52,
+   "bob_chars": 92,
+   "bpy_tokens": 103,
+   "bpy_chars": 361,
+   "bpy_tokens_with_header": 684,
+   "bpy_chars_with_header": 2195,
+   "bob_wall_ms": 4.076587000099607,
+   "bob_wall_all": [
+    3.9415799999460432,
+    3.9024629998039018,
+    4.538273999969533,
+    4.709468000100969,
+    4.076587000099607
+   ],
+   "bob_rss_mb": 2.5703125,
+   "sculta_wall_ms": 7.773517000032371,
+   "sculta_wall_all": [
+    7.773517000032371,
+    7.77958599996964,
+    7.615217999955348,
+    7.49674300004699,
+    8.795838999958505
+   ],
+   "sculta_rss_mb": 8.9375,
+   "blender_objects": 1,
+   "blender_wall_ms": 580.9178030001476,
+   "blender_wall_all": [
+    578.2929049998984,
+    627.371617000108,
+    584.5615729999736,
+    569.7312510001211,
+    580.9178030001476
+   ],
+   "blender_rss_mb": 217.3671875,
+   "blender_model_ms": 18.6027,
+   "bob_model_ms": 2.21067,
+   "bob_self": {
+    "watertight": true,
+    "components": 2,
+    "genus": 2,
+    "volume": 1.528992441351017
+   },
+   "sculta_model_ms": 4.43905,
+   "sculta_self": {
+    "watertight": true,
+    "components": 2,
+    "genus": 2,
+    "volume": 1.5289924413510192
+   },
+   "note": "2 shells expected: two interlocked rings",
+   "pipe_sha256": "61ec131b07014c8051619ccb1399ad62e847aea38ddd93c2a0791b5e2adb6d01",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 1024,
+     "verts": 1024,
+     "edges": 3072,
+     "faces": 2048,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 2,
+     "genus": 2,
+     "volume": 1.528992474735892,
+     "signed_volume": 1.528992474735892,
+     "bbox_size": [
+      3.4000000953674316,
+      2.4000000953674316,
+      2.4000000953674316
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 1024,
+     "verts": 1024,
+     "edges": 3072,
+     "faces": 2048,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 2,
+     "genus": 2,
+     "volume": 1.5289924713837793,
+     "signed_volume": 1.5289924713837793,
+     "bbox_size": [
+      3.4000000953674316,
+      2.4000000953674316,
+      2.4000000953674316
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 4096,
+     "verts": 1024,
+     "edges": 3072,
+     "faces": 2048,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 2,
+     "genus": 2,
+     "volume": 1.5289925175528674,
+     "signed_volume": 1.5289925175528674,
+     "bbox_size": [
+      3.4000000953674316,
+      2.4000000953674316,
+      2.4000000953674316
+     ]
+    }
+   },
+   "dvol_blender": 4.983795100905028e-08,
+   "dvol_sculta": 1.9642191462078793e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "vent_panel",
+   "origin": "new",
+   "part": "panel",
+   "bob_tokens": 63,
+   "bob_chars": 102,
+   "bpy_tokens": 111,
+   "bpy_chars": 311,
+   "bpy_tokens_with_header": 692,
+   "bpy_chars_with_header": 2145,
+   "bob_wall_ms": 1.6107149999697867,
+   "bob_wall_all": [
+    1.5939940001317154,
+    1.5743310000289057,
+    1.6107149999697867,
+    2.2555430000466004,
+    1.6629879999072728
+   ],
+   "bob_rss_mb": 1.3203125,
+   "sculta_wall_ms": 3.4172850000686594,
+   "sculta_wall_all": [
+    3.4112020000520715,
+    4.6189279998998245,
+    3.4172850000686594,
+    3.3840239998426114,
+    3.9887000000362605
+   ],
+   "sculta_rss_mb": 7.4765625,
+   "blender_objects": 1,
+   "blender_wall_ms": 581.1619779999546,
+   "blender_wall_all": [
+    568.1635630000983,
+    593.6679090000325,
+    569.5104579999679,
+    581.1619779999546,
+    597.3444380001638
+   ],
+   "blender_rss_mb": 216.9921875,
+   "blender_model_ms": 26.429,
+   "bob_model_ms": 0.679867,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 10,
+    "volume": 0.3600000000000014
+   },
+   "sculta_model_ms": 0.935593,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 10,
+    "volume": 0.36000000000000015
+   },
+   "note": "",
+   "pipe_sha256": "c0690edca2bcf2efa70b31a8df3c89c722e203395430e69d82972436359edd74",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 264,
+     "verts": 88,
+     "edges": 318,
+     "faces": 212,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 10,
+     "volume": 0.36000001490116174,
+     "signed_volume": 0.36000001490116174,
+     "bbox_size": [
+      3.0,
+      1.600000023841858,
+      0.10000000149011612
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 264,
+     "verts": 88,
+     "edges": 318,
+     "faces": 212,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 10,
+     "volume": 0.36000001490116074,
+     "signed_volume": 0.36000001490116074,
+     "bbox_size": [
+      3.0,
+      1.600000023841858,
+      0.10000000149011612
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 264,
+     "verts": 88,
+     "edges": 318,
+     "faces": 212,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 10,
+     "volume": 0.36000012218952726,
+     "signed_volume": 0.36000012218952726,
+     "bbox_size": [
+      3.0,
+      0.10000000149011612,
+      1.600000023841858
+     ]
+    }
+   },
+   "dvol_blender": 3.394153496840924e-07,
+   "dvol_sculta": 4.1392109338832246e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  },
+  {
+   "task": "washer",
+   "origin": "new",
+   "part": "washer",
+   "bob_tokens": 34,
+   "bob_chars": 62,
+   "bpy_tokens": 43,
+   "bpy_chars": 94,
+   "bpy_tokens_with_header": 624,
+   "bpy_chars_with_header": 1928,
+   "bob_wall_ms": 2.180709000185743,
+   "bob_wall_all": [
+    2.676057000144283,
+    2.0885930000531516,
+    2.6689730000271084,
+    2.0950709999851824,
+    2.180709000185743
+   ],
+   "bob_rss_mb": 1.4453125,
+   "sculta_wall_ms": 4.477037000015116,
+   "sculta_wall_all": [
+    5.695051999964562,
+    4.375901999992493,
+    4.4072740001865895,
+    4.477037000015116,
+    4.55288499983908
+   ],
+   "sculta_rss_mb": 7.90625,
+   "blender_objects": 1,
+   "blender_wall_ms": 631.0516429998643,
+   "blender_wall_all": [
+    592.3845799998162,
+    641.0800740000013,
+    594.0099429999464,
+    631.0516429998643,
+    632.30415299995
+   ],
+   "blender_rss_mb": 219.5546875,
+   "blender_model_ms": 37.9637,
+   "bob_model_ms": 1.113194,
+   "bob_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 0.1806651930554458
+   },
+   "sculta_model_ms": 2.15222,
+   "sculta_self": {
+    "watertight": true,
+    "components": 1,
+    "genus": 1,
+    "volume": 0.18066519305544518
+   },
+   "note": "",
+   "pipe_sha256": "28cb4106d479b24c6c982d2e7fa416e1fe074c655503c76cd8667e9a3fbac0ed",
+   "check": {
+    "bob": {
+     "objects": 1,
+     "raw_verts": 512,
+     "verts": 256,
+     "edges": 768,
+     "faces": 512,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 0.180665190807663,
+     "signed_volume": 0.180665190807663,
+     "bbox_size": [
+      1.600000023841858,
+      1.600000023841858,
+      0.11999999731779099
+     ]
+    },
+    "sculta": {
+     "objects": 1,
+     "raw_verts": 512,
+     "verts": 256,
+     "edges": 768,
+     "faces": 512,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 0.1806651908076633,
+     "signed_volume": 0.1806651908076633,
+     "bbox_size": [
+      1.600000023841858,
+      1.600000023841858,
+      0.11999999731779099
+     ]
+    },
+    "blender": {
+     "objects": 1,
+     "raw_verts": 768,
+     "verts": 256,
+     "edges": 768,
+     "faces": 512,
+     "bad_edges": 0,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "nonmanifold_verts": 0,
+     "watertight": true,
+     "components": 1,
+     "genus": 1,
+     "volume": 0.18066519173700052,
+     "signed_volume": 0.18066519173700052,
+     "bbox_size": [
+      1.600000023841858,
+      0.11999999731779099,
+      1.600000023841858
+     ]
+    }
+   },
+   "dvol_blender": -7.297727068114607e-09,
+   "dvol_sculta": -1.2441701967621015e-08,
+   "comps_agree_blender": true,
+   "bob_glb_consistent": true
+  }
+ ],
+ "bpy_scripts": {
+  "flange_plate": {
+   "origin": "sculta_ref",
+   "body": "\nbase = box(\"flange\", 4.0, 2.0, 0.4, (0, 0, 0))\nbool_op(base, cyl(\"bore\", 0.5, 1.0, 32, (0, 0, 0)), 'DIFFERENCE')\nfor x in (-1.4, 1.4):\n    for y in (-0.5, 0.5):\n        bool_op(base, cyl(\"bolt\", 0.25, 1.0, 24, (x, y, 0)), 'DIFFERENCE')\n"
+  },
+  "l_bracket": {
+   "origin": "sculta_ref",
+   "body": "\nhoriz = box(\"horiz\", 2.0, 1.0, 0.4, (0.0, 0.0, -0.8))\nvert = box(\"vert\", 0.4, 1.0, 2.0, (-0.8, 0.0, 0.0))\nbase = bool_op(horiz, vert, 'UNION')\nbool_op(base, cyl(\"h1\", 0.25, 1.0, 24, (0.4, 0.0, -0.8)), 'DIFFERENCE')\nbool_op(base, cyl(\"h2\", 0.25, 1.0, 24, (-0.8, 0.0, 0.4), rot=(0, math.pi/2, 0)), 'DIFFERENCE')\n"
+  },
+  "pipe_tee": {
+   "origin": "sculta_ref",
+   "body": "\nouter_h = cyl(\"oh\", 0.6, 4.0, 32, (0, 0, 0), rot=(0, math.pi/2, 0))\nouter_v = cyl(\"ov\", 0.5, 2.0, 32, (0, 0, 1.0))\nbody = bool_op(outer_h, outer_v, 'UNION')\ninner_h = cyl(\"ih\", 0.4, 4.4, 32, (0, 0, 0), rot=(0, math.pi/2, 0))\ninner_v = cyl(\"iv\", 0.32, 2.4, 32, (0, 0, 1.2))\nbool_op(body, inner_h, 'DIFFERENCE')\nbool_op(body, inner_v, 'DIFFERENCE')\n"
+  },
+  "slotted_block": {
+   "origin": "sculta_ref",
+   "body": "\nbase = box(\"block\", 3.0, 2.0, 1.2, (0, 0, 0))\nslot = box(\"slot\", 3.4, 1.0, 0.7, (0, 0, 0.45))\nbool_op(base, slot, 'DIFFERENCE')\nhole = cyl(\"hole\", 0.25, 2.6, 24, (0, 0, -0.2), rot=(math.pi/2, 0, 0))\nbool_op(base, hole, 'DIFFERENCE')\n"
+  },
+  "stepped_shaft": {
+   "origin": "sculta_ref",
+   "body": "\ns1 = cyl(\"s1\", 0.9, 0.4, 32, (0, 0, 0.2))\ns2 = cyl(\"s2\", 0.5, 1.24, 32, (0, 0, 1.0))\ns3 = cyl(\"s3\", 0.75, 0.64, 32, (0, 0, 1.9))\ns4 = cyl(\"s4\", 0.4, 1.04, 32, (0, 0, 2.7))\ns5 = cyl(\"s5\", 0.25, 0.44, 32, (0, 0, 3.4))\n# Use exact spans with tiny overlap only inside larger cylinder so outer heights stay exact\nbpy.data.objects.remove(s2, do_unlink=True); bpy.data.objects.remove(s3, do_unlink=True)\nbpy.data.objects.remove(s4, do_unlink=True); bpy.data.objects.remove(s5, do_unlink=True)\nbase = s1\nfor r, z0, z1 in [(0.5, 0.4, 1.6), (0.75, 1.6, 2.2), (0.4, 2.2, 3.2), (0.25, 3.2, 3.6)]:\n    bool_op(base, cyl(\"sec\", r, z1 - z0, 32, (0, 0, 0.5 * (z0 + z1))), 'UNION')\n"
+  },
+  "table_frame": {
+   "origin": "sculta_ref",
+   "body": "\ntop = box(\"top\", 2.4, 1.4, 0.12, (0, 0, 0.94))\nfor sx in (-1.04, 1.04):\n    for sy in (-0.54, 0.54):\n        bool_op(top, box(\"leg\", 0.12, 0.12, 0.88, (sx, sy, 0.44)), 'UNION')\n"
+  },
+  "beveled_enclosure": {
+   "origin": "sculta_ref",
+   "body": "\nbm = bmesh.new()\nbmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0, 0.5)) @ Matrix.Diagonal((2.4, 1.6, 1.0, 1.0)))\nvedges = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > 0.5]\nbmesh.ops.bevel(bm, geom=vedges, offset=0.15, offset_type='OFFSET', segments=3, profile=0.5, affect='EDGES')\nouter = make_obj(\"outer\", bm)\nbm2 = bmesh.new()\nbmesh.ops.create_cube(bm2, size=1.0, matrix=Matrix.Translation((0, 0, 0.65)) @ Matrix.Diagonal((2.1, 1.3, 1.0, 1.0)))\nvedges2 = [e for e in bm2.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > 0.5]\nbmesh.ops.bevel(bm2, geom=vedges2, offset=0.08, offset_type='OFFSET', segments=3, profile=0.5, affect='EDGES')\ninner = make_obj(\"inner\", bm2)\nbool_op(outer, inner, 'DIFFERENCE')\n"
+  },
+  "hex_nut": {
+   "origin": "sculta_ref",
+   "body": "\nbm = bmesh.new()\nbmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=6, radius1=1.0, radius2=1.0, depth=0.8, matrix=Matrix.Rotation(math.pi/6, 4, 'Z'))\nrim_edges = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-4]\nbmesh.ops.bevel(bm, geom=rim_edges, offset=0.1, offset_type='OFFSET', segments=1, profile=0.5, affect='EDGES')\nnut = make_obj(\"nut\", bm)\nbool_op(nut, cyl(\"bore\", 0.5, 1.2, 32, (0, 0, 0)), 'DIFFERENCE')\n"
+  },
+  "subdiv_mug": {
+   "origin": "sculta_ref",
+   "body": "\nouter = cyl(\"cup\", 0.6, 1.4, 32, (0, 0, 0.7))\n# Build smooth C-handle on +X from z=0.35 to z=1.05 extending to x=1.05\nbm = bmesh.new()\nn_arc = 16\nn_ring = 12\nr_tube = 0.08\n# Elliptical half-loop centered at (0.55, 0, 0.70), rx=0.42 (reaches 0.55+0.42+0.08=1.05), rz=0.35\nrings = []\nfor i in range(n_arc + 1):\n    t = -math.pi/2 + math.pi * (i / n_arc)\n    cx = 0.55 + 0.42 * math.cos(t)\n    cz = 0.70 + 0.35 * math.sin(t)\n    tx = -0.42 * math.sin(t)\n    tz = 0.35 * math.cos(t)\n    tangent = Vector((tx, 0.0, tz)).normalized()\n    normal = Vector((tz, 0.0, -tx)).normalized()\n    binormal = Vector((0.0, 1.0, 0.0))\n    ring = []\n    for j in range(n_ring):\n        a = 2 * math.pi * j / n_ring\n        pt = Vector((cx, 0.0, cz)) + normal * (r_tube * math.cos(a)) + binormal * (r_tube * math.sin(a))\n        ring.append(bm.verts.new(pt))\n    rings.append(ring)\nfor i in range(n_arc):\n    for j in range(n_ring):\n        jn = (j + 1) % n_ring\n        bm.faces.new((rings[i][j], rings[i+1][j], rings[i+1][jn], rings[i][jn]))\nbm.faces.new(list(reversed(rings[0])))\nbm.faces.new(rings[-1])\nbmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])\nhandle = make_obj(\"handle\", bm)\nbody = bool_op(outer, handle, 'UNION')\ninner = cyl(\"cavity\", 0.48, 1.4, 32, (0, 0, 0.14 + 0.7))\nbool_op(body, inner, 'DIFFERENCE')\n"
+  },
+  "pedestal_bowl": {
+   "origin": "sculta_ref",
+   "body": "\n# Build revolved profile cleanly\nprofile = [\n    (0.0, 0.0),\n    (0.55, 0.0),\n    (0.55, 0.15),\n    (0.22, 0.15),\n    (0.22, 0.60),\n    (0.35, 0.60),\n    (1.00, 1.30),\n    (0.90, 1.30),\n    (0.30, 0.70),\n    (0.0, 0.70),\n]\nbm = bmesh.new()\nsegs = 48\nrings = []\nv_bot = bm.verts.new((0, 0, 0.0))\nv_in_bot = bm.verts.new((0, 0, 0.70))\npts = profile[1:-1]\nfor r, z in pts:\n    ring = [bm.verts.new((r * math.cos(2*math.pi*j/segs), r * math.sin(2*math.pi*j/segs), z)) for j in range(segs)]\n    rings.append(ring)\nfor j in range(segs):\n    jn = (j + 1) % segs\n    bm.faces.new((v_bot, rings[0][jn], rings[0][j]))\nfor i in range(len(rings) - 1):\n    for j in range(segs):\n        jn = (j + 1) % segs\n        bm.faces.new((rings[i][j], rings[i][jn], rings[i+1][jn], rings[i+1][j]))\nfor j in range(segs):\n    jn = (j + 1) % segs\n    bm.faces.new((v_in_bot, rings[-1][j], rings[-1][jn]))\nbmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])\nobj = make_obj(\"bowl\", bm)\n"
+  },
+  "arched_bridge": {
+   "origin": "sculta_ref",
+   "body": "\nbm = bmesh.new()\nbmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0, 0.8)) @ Matrix.Diagonal((4.0, 1.2, 1.6, 1.0)))\ntop_edges = [e for e in bm.edges if e.verts[0].co.z > 1.5 and e.verts[1].co.z > 1.5]\nbmesh.ops.bevel(bm, geom=top_edges, offset=0.1, offset_type='OFFSET', segments=2, profile=0.5, affect='EDGES')\nblk = make_obj(\"bridge\", bm)\narch = cyl(\"arch\", 1.1, 2.0, 48, (0, 0, 0), rot=(math.pi/2, 0, 0))\nbool_op(blk, arch, 'DIFFERENCE')\n"
+  },
+  "chess_pawn": {
+   "origin": "sculta_ref",
+   "body": "\n# Single continuous revolved profile including the spherical head arc (r=0.38 centered at z=2.02)\n# Intersection of neck r=0.20 with sphere (r^2 + (z-2.02)^2 = 0.38^2) is at z = 2.02 - sqrt(0.38^2 - 0.20^2) = 1.6969\nz_join = 2.02 - math.sqrt(0.38**2 - 0.20**2)\nprofile = [\n    (0.65, 0.00),\n    (0.65, 0.20),\n    (0.55, 0.20),\n    (0.28, 0.70),\n    (0.20, 1.40),\n    (0.36, 1.40),\n    (0.36, 1.55),\n    (0.20, 1.55),\n    (0.20, z_join),\n]\na0 = math.asin((z_join - 2.02) / 0.38)\nfor k in range(1, 14):\n    a = a0 + (math.pi / 2 - a0) * (k / 14.0)\n    profile.append((0.38 * math.cos(a), 2.02 + 0.38 * math.sin(a)))\nbm = bmesh.new()\nsegs = 32\nv_bot = bm.verts.new((0, 0, 0.0))\nv_top = bm.verts.new((0, 0, 2.40))\nrings = []\nfor r, z in profile:\n    rings.append([bm.verts.new((r * math.cos(2*math.pi*j/segs), r * math.sin(2*math.pi*j/segs), z)) for j in range(segs)])\nfor j in range(segs):\n    jn = (j + 1) % segs\n    bm.faces.new((v_bot, rings[0][jn], rings[0][j]))\nfor i in range(len(rings) - 1):\n    for j in range(segs):\n        jn = (j + 1) % segs\n        bm.faces.new((rings[i][j], rings[i][jn], rings[i+1][jn], rings[i+1][j]))\nfor j in range(segs):\n    jn = (j + 1) % segs\n    bm.faces.new((v_top, rings[-1][j], rings[-1][jn]))\nbmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])\nbase = make_obj(\"chess_pawn\", bm)\n"
+  },
+  "bolt": {
+   "origin": "new",
+   "body": "\nbolt = cyl(\"shank\", 0.25, 1.5, 32, (0, 0, 0.75))\nbool_op(bolt, cyl(\"head\", 0.5, 0.3, 6, (0, 0, 1.65), rot=(0, 0, math.pi / 6)), 'UNION')\nbool_op(bolt, box(\"slot\", 0.6, 0.08, 0.2, (0, 0, 1.8)), 'DIFFERENCE')\n"
+  },
+  "cone_funnel": {
+   "origin": "new",
+   "body": "\nfunnel = cone(\"outer\", 1.0, 0.3, 1.5, 48)\nbool_op(funnel, cyl(\"neck\", 0.3, 1.0, 48, (0, 0, -1.2)), 'UNION')\nbool_op(funnel, cone(\"bore\", 0.9, 0.2, 1.52, 48), 'DIFFERENCE')\nbool_op(funnel, cyl(\"neck_bore\", 0.2, 1.1, 48, (0, 0, -1.2)), 'DIFFERENCE')\n"
+  },
+  "crossed_cyls": {
+   "origin": "new",
+   "body": "\na = cyl(\"a\", 0.5, 2.0, 48, rot=(0, math.pi / 2, 0))\nbool_op(a, cyl(\"b\", 0.5, 2.0, 48, rot=(-math.pi / 2, 0, 0)), 'INTERSECT')\n"
+  },
+  "cup_holder": {
+   "origin": "new",
+   "body": "\nring = cyl(\"ring\", 0.6, 0.3, 64)\nbool_op(ring, cyl(\"bore\", 0.5, 0.4, 64), 'DIFFERENCE')\nbool_op(ring, box(\"arm\", 1.8, 0.2, 0.3, (1.3, 0, 0)), 'UNION')\n"
+  },
+  "dice": {
+   "origin": "new",
+   "body": "\ndie = box(\"die\", 1.0, 1.0, 1.0)\nbev = die.modifiers.new(\"Bevel\", 'BEVEL')\nbev.width = 0.08\nbev.segments = 1\nbev.limit_method = 'NONE'\nbev.offset_type = 'OFFSET'\napply_mod(die, bev)\nfor x in (-0.25, 0.0, 0.25):\n    bool_op(die, sphere(\"pip\", 0.09, 32, 16, (x, 0.2, 0.5)), 'DIFFERENCE')\n"
+  },
+  "gear_blank": {
+   "origin": "new",
+   "body": "\ngear = cyl(\"hub\", 1.0, 0.4, 64)\nbm = bmesh.new()\nfor i in range(16):\n    m = Matrix.Rotation(2 * math.pi * i / 16, 4, 'Z') @ Matrix.Translation((1.05, 0, 0)) @ Matrix.Diagonal((0.3, 0.2, 0.4, 1.0))\n    bmesh.ops.create_cube(bm, size=1.0, matrix=m)\nbool_op(gear, make_obj(\"teeth\", bm), 'UNION')\nbool_op(gear, cyl(\"bore\", 0.25, 0.6, 32), 'DIFFERENCE')\n"
+  },
+  "hollow_cube": {
+   "origin": "new",
+   "body": "\nframe = box(\"frame\", 2.0, 2.0, 2.0)\nfor s in ((1.6, 1.6, 3.0), (3.0, 1.6, 1.6), (1.6, 3.0, 1.6)):\n    bool_op(frame, box(\"window\", *s), 'DIFFERENCE')\n"
+  },
+  "keycap": {
+   "origin": "new",
+   "body": "\nbm = bmesh.new()\nbmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0, 0.25)) @ Matrix.Diagonal((1.0, 1.0, 0.5, 1.0)))\ntop = [e for e in bm.edges if e.verts[0].co.z > 0.49 and e.verts[1].co.z > 0.49]\nbmesh.ops.bevel(bm, geom=top, offset=0.1, offset_type='OFFSET', segments=4, profile=0.5, affect='EDGES')\ncap = make_obj(\"cap\", bm)\nbool_op(cap, sphere(\"dish\", 1.2, 32, 16, (0, 0, 1.6)), 'DIFFERENCE')\n"
+  },
+  "knob": {
+   "origin": "new",
+   "body": "\nknob = cyl(\"knob\", 0.6, 0.5, 48, (0, 0, 0.25))\nbool_op(knob, sphere(\"dome\", 0.6, 32, 16, (0, 0, 0.5)), 'UNION')\nbool_op(knob, cyl(\"shaft\", 0.12, 0.6, 24, (0, 0, 0.25)), 'DIFFERENCE')\n"
+  },
+  "lens_cap": {
+   "origin": "new",
+   "body": "\ncap = sphere(\"cap\", 1.0, 32, 16)\nbool_op(cap, box(\"half\", 3.0, 3.0, 1.0, (0, 0, 0.5)), 'INTERSECT')\nbool_op(cap, sphere(\"inner\", 0.9, 32, 16), 'DIFFERENCE')\n"
+  },
+  "mirrored_bracket": {
+   "origin": "new",
+   "body": "\narm = box(\"arm\", 1.5, 0.3, 0.2, (0.9, 0, 0))\nbool_op(arm, cyl(\"hole\", 0.08, 0.5, 24, (1.4, 0, 0)), 'DIFFERENCE')\nmir = arm.modifiers.new(\"Mirror\", 'MIRROR')\nmir.use_axis[0] = True\napply_mod(arm, mir)\nbool_op(arm, box(\"hub\", 0.4, 0.6, 0.2), 'UNION')\n"
+  },
+  "pegboard": {
+   "origin": "new",
+   "body": "\nboard = box(\"board\", 3.0, 2.0, 0.2)\nfor y in (-0.7, 0.7):\n    holes = cyl(\"holes\", 0.08, 0.4, 16, (-1.2, y, 0))\n    arr = holes.modifiers.new(\"Array\", 'ARRAY')\n    arr.count = 7\n    arr.use_relative_offset = False\n    arr.use_constant_offset = True\n    arr.constant_offset_displace = (0.4, 0, 0)\n    apply_mod(holes, arr)\n    bool_op(board, holes, 'DIFFERENCE')\n"
+  },
+  "pipe_elbow": {
+   "origin": "new",
+   "body": "\nelbow = cyl(\"a\", 0.5, 2.0, 48, (-1, 0, 0), rot=(0, math.pi / 2, 0))\nbool_op(elbow, cyl(\"b\", 0.5, 2.0, 48, (0, 1, 0), rot=(-math.pi / 2, 0, 0)), 'UNION')\nbool_op(elbow, sphere(\"joint\", 0.5, 48, 24), 'UNION')\n"
+  },
+  "shelled_box": {
+   "origin": "new",
+   "body": "\nbm = bmesh.new()\nbmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0, 0.25)) @ Matrix.Diagonal((2.0, 1.2, 0.5, 1.0)))\nbm.normal_update()\nbmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z > 0.9], context='FACES_ONLY')\ntray = make_obj(\"tray\", bm)\nsol = tray.modifiers.new(\"Solidify\", 'SOLIDIFY')\nsol.thickness = 0.08\nsol.offset = -1.0\nsol.use_even_offset = True\napply_mod(tray, sol)\n"
+  },
+  "spool": {
+   "origin": "new",
+   "body": "\nspool = cyl(\"core\", 0.4, 1.0, 48)\nfor z in (0.5, -0.5):\n    bool_op(spool, cyl(\"flange\", 1.0, 0.1, 48, (0, 0, z)), 'UNION')\nbool_op(spool, cyl(\"bore\", 0.15, 1.4, 32), 'DIFFERENCE')\n"
+  },
+  "step_block": {
+   "origin": "new",
+   "body": "\nstairs = box(\"s1\", 3.0, 1.0, 0.3, (0, 0, 0.15))\nbool_op(stairs, box(\"s2\", 2.0, 1.0, 0.3, (0.5, 0, 0.45)), 'UNION')\nbool_op(stairs, box(\"s3\", 1.0, 1.0, 0.3, (1.0, 0, 0.75)), 'UNION')\n"
+  },
+  "subdiv_blob": {
+   "origin": "new",
+   "body": "\nblob = box(\"blob\", 1.0, 1.0, 1.0)\nbool_op(blob, box(\"top\", 0.5, 0.5, 1.0, (0, 0, 0.6)), 'UNION')\nsub = blob.modifiers.new(\"Subsurf\", 'SUBSURF')\nsub.levels = 2\nsub.use_limit_surface = False\napply_mod(blob, sub)\n"
+  },
+  "torus_link": {
+   "origin": "new",
+   "body": "\nbpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.2, major_segments=32, minor_segments=16)\na = bpy.context.object\nbpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.2, major_segments=32, minor_segments=16,\n                                 location=(1.0, 0, 0), rotation=(math.pi / 2, 0, 0))\nbool_op(a, bpy.context.object, 'UNION')\n"
+  },
+  "vent_panel": {
+   "origin": "new",
+   "body": "\npanel = box(\"panel\", 3.0, 1.6, 0.1)\nslots = box(\"slots\", 0.1, 1.2, 0.4, (-1.125, 0, 0))\narr = slots.modifiers.new(\"Array\", 'ARRAY')\narr.count = 10\narr.use_relative_offset = False\narr.use_constant_offset = True\narr.constant_offset_displace = (0.25, 0, 0)\napply_mod(slots, arr)\nbool_op(panel, slots, 'DIFFERENCE')\n"
+  },
+  "washer": {
+   "origin": "new",
+   "body": "\nwasher = cyl(\"washer\", 0.8, 0.12, 64)\nbool_op(washer, cyl(\"hole\", 0.4, 0.3, 64), 'DIFFERENCE')\n"
+  }
+ }
+}
