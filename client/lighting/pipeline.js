@@ -406,8 +406,7 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
       output,
       diffuseColor,
       normal: normalView,
-      velocity,
-      metalrough: vec2(metalness, roughness)
+      velocity: vec4(velocity.xy, metalness, roughness)
     })
   );
 
@@ -420,7 +419,8 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   const depthNode = scenePass.getTextureNode('depth');
   const velocityNode = scenePass.getTextureNode('velocity');
   const normalNode = scenePass.getTextureNode('normal');
-  const metalRoughNode = scenePass.getTextureNode('metalrough');
+  const metalnessNode = velocityNode.z;
+  const roughnessNode = velocityNode.w;
 
   // 1. Physically Calibrated Screen-Space Global Illumination Pass
   const giPass = ssgi(colorNode, depthNode, normalNode, camera);
@@ -524,8 +524,8 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   // 4. Real-Time Screen-Space Glossy Reflections (SSR) for Wood, Marble, Ceramic & Metal
   const ssrPass = ssr(colorNode, depthNode, normalNode, {
     camera,
-    metalnessNode: metalRoughNode.x,
-    roughnessNode: metalRoughNode.y,
+    metalnessNode,
+    roughnessNode,
     diffuseNode,
     reflectNonMetals: true,
     binaryRefine: true
@@ -563,7 +563,7 @@ export function createSSGIRenderPipeline({ renderer, scene, camera, isWebGPUActi
   const ssgiBaseRGB = rawColor.mul(effectiveAO).add(indirectContribution);
 
   // Blend glossy screen-space reflections (stronger on smooth wood/ceramic/metal, zero on rough plaster)
-  const smoothFactor = smoothstep(0.72, 0.12, metalRoughNode.y);
+  const smoothFactor = smoothstep(0.72, 0.12, roughnessNode);
   const ssrWeight = ssrPass.a.mul(smoothFactor).mul(ssrStrengthNode).mul(ssrEnabledNode).clamp(0.0, 0.9);
   const ssgiLitRGB = mix(ssgiBaseRGB, ssrPass.rgb, ssrWeight);
 
