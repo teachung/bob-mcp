@@ -258,7 +258,7 @@ async function handleBobWebApi(req: any, res: any) {
     return res.status(200).json({
       ok: true,
       googleClientId: String(process.env.GOOGLE_CLIENT_ID || '').trim() || null,
-      hasFalKey: Boolean(String(process.env.FAL_KEY || '').trim()),
+      hasAiPbrKey: Boolean(String(process.env.GEMINI_API_KEY || process.env.FAL_KEY || '').trim()),
       mcpBaseUrl: `${getAppOrigin(req)}/api/mcp`,
       examples: listBobExamples(),
     });
@@ -366,9 +366,23 @@ async function handleBobWebApi(req: any, res: any) {
     if (!prompt) {
       return res.status(400).json({ ok: false, error: 'Missing texture prompt' });
     }
+    const rawKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
+    const geminiKey =
+      typeof body.geminiKey === 'string' && body.geminiKey.trim()
+        ? body.geminiKey.trim()
+        : rawKey.startsWith('AIza')
+          ? rawKey
+          : undefined;
+    const falKey =
+      typeof body.falKey === 'string' && body.falKey.trim()
+        ? body.falKey.trim()
+        : rawKey && !rawKey.startsWith('AIza')
+          ? rawKey
+          : undefined;
     const result = await generateAiPbrAlbedo({
       prompt,
-      falKey: typeof body.falKey === 'string' && body.falKey.trim() ? body.falKey.trim() : undefined,
+      geminiKey,
+      falKey,
       imageSize: body.imageSize === 'square_hd' ? 'square_hd' : 'square',
     });
     return res.status(result.ok ? 200 : 422).json(result);

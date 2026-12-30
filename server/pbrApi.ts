@@ -1,5 +1,6 @@
 export interface GenerateAiPbrOptions {
   prompt: string;
+  geminiKey?: string;
   falKey?: string;
   imageSize?: 'square' | 'square_hd';
   timeoutMs?: number;
@@ -7,6 +8,7 @@ export interface GenerateAiPbrOptions {
 
 export interface GenerateAiPbrResult {
   ok: boolean;
+  provider?: 'gemini' | 'fal';
   prompt: string;
   albedoUrl?: string;
   albedoBase64?: string;
@@ -15,9 +17,79 @@ export interface GenerateAiPbrResult {
   error?: string;
 }
 
+async function generateWithGemini(
+  engineeredPrompt: string,
+  rawPrompt: string,
+  apiKey: string,
+  timeoutMs: number,
+  started: number
+): Promise<GenerateAiPbrResult> {
+  const models = [
+    'gemini-2.5-flash-image-preview',
+    'gemini-2.0-flash-exp-image-generation',
+  ];
+
+  let lastError = 'Gemini image generation failed';
+  for (const model of models) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: engineeredPrompt }] }],
+          generationConfig: {
+            responseModalities: ['IMAGE', 'TEXT'],
+          },
+        }),
+        signal: ctrl.signal,
+      });
+
+      if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        lastError = `Gemini (${model}) HTTP ${resp.status}: ${errText.slice(0, 200)}`;
+        continue;
+      }
+
+      const data: any = await resp.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find((p: any) => p?.inlineData?.data || p?.inline_data?.data);
+      const inline = imgPart?.inlineData || imgPart?.inline_data;
+      if (inline?.data) {
+        return {
+          ok: true,
+          provider: 'gemini',
+          prompt: rawPrompt,
+          albedoBase64: inline.data,
+          contentType: inline.mimeType || inline.mime_type || 'image/png',
+          elapsedMs: Date.now() - started,
+        };
+      }
+      lastError = `Gemini (${model}) returned no image data`;
+    } catch (err: any) {
+      lastError =
+        err?.name === 'AbortError'
+          ? 'Gemini 生圖超時（超過 Vercel 10 秒限制），請再試一次。'
+          : err?.message || String(err);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return {
+    ok: false,
+    provider: 'gemini',
+    prompt: rawPrompt,
+    elapsedMs: Date.now() - started,
+    error: lastError,
+  };
+}
+
 /**
- * Generates a top-down, evenly lit, seamless tileable Albedo PBR texture via fal.ai (flux/schnell)
- * within Vercel Hobby's 10-second timeout budget.
+ * Generates a top-down, evenly lit, seamless tileable Albedo PBR texture.
+ * Prefers GEMINI_API_KEY (Google AI Studio free tier), falling back to FAL_KEY.
  */
 export async function generateAiPbrAlbedo(
   opts: GenerateAiPbrOptions
@@ -28,25 +100,34 @@ export async function generateAiPbrAlbedo(
     return { ok: false, prompt: '', elapsedMs: 0, error: 'Missing texture prompt' };
   }
 
+  const geminiKey = String(opts.geminiKey || process.env.GEMINI_API_KEY || '').trim();
   const falKey = String(opts.falKey || process.env.FAL_KEY || '').trim();
-  if (!falKey) {
+
+  if (!geminiKey && !falKey) {
     return {
       ok: false,
       prompt: rawPrompt,
       elapsedMs: Date.now() - started,
-      error: '尚未設定 FAL_KEY。請在 Vercel → Settings → Environment Variables 加入 FAL_KEY，或在網頁視窗暫時填入你的 fal.ai API Key。',
+      error:
+        '尚未設定 GEMINI_API_KEY（或 FAL_KEY）。請到 https://aistudio.google.com/apikey 免費建立 API Key，加入 Vercel 環境變數 GEMINI_API_KEY，或在下方欄位暫時貼上即可使用。',
     };
   }
 
   const engineeredPrompt = [
-    `Seamless tileable PBR albedo texture map of ${rawPrompt}`,
-    'strictly top-down orthographic view, flat even diffuse studio lighting, no cast shadows, no perspective distortion, high detail architectural material surface, 4k texture',
+    `Generate a seamless tileable square PBR albedo texture map of ${rawPrompt}`,
+    'strictly top-down orthographic 90-degree flat view, even diffuse studio lighting, zero cast shadows, zero perspective distortion, architectural material surface, no borders or frames',
   ].join(', ');
 
-  const timeoutMs = Math.min(Math.max(opts.timeoutMs ?? 7200, 2000), 8200);
+  const timeoutMs = Math.min(Math.max(opts.timeoutMs ?? 7600, 2000), 8200);
+
+  // 1. Prefer Google Gemini API (free tier via Google AI Studio)
+  if (geminiKey) {
+    return await generateWithGemini(engineeredPrompt, rawPrompt, geminiKey, timeoutMs, started);
+  }
+
+  // 2. Fallback to fal.ai (flux/schnell)
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-
   try {
     const resp = await fetch('https://fal.run/fal-ai/flux/schnell', {
       method: 'POST',
@@ -69,6 +150,7 @@ export async function generateAiPbrAlbedo(
       const errText = await resp.text().catch(() => '');
       return {
         ok: false,
+        provider: 'fal',
         prompt: rawPrompt,
         elapsedMs: Date.now() - started,
         error: `fal.ai API error (${resp.status}): ${errText.slice(0, 220)}`,
@@ -80,17 +162,18 @@ export async function generateAiPbrAlbedo(
     if (!imgUrl) {
       return {
         ok: false,
+        provider: 'fal',
         prompt: rawPrompt,
         elapsedMs: Date.now() - started,
         error: 'fal.ai returned no image URL',
       };
     }
 
-    // Fetch PNG bytes so caller gets base64 directly (no CORS issues in browser canvas!)
     const imgResp = await fetch(imgUrl, { signal: ctrl.signal });
     if (!imgResp.ok) {
       return {
         ok: true,
+        provider: 'fal',
         prompt: rawPrompt,
         albedoUrl: imgUrl,
         elapsedMs: Date.now() - started,
@@ -100,6 +183,7 @@ export async function generateAiPbrAlbedo(
     const b64 = Buffer.from(arrayBuf).toString('base64');
     return {
       ok: true,
+      provider: 'fal',
       prompt: rawPrompt,
       albedoUrl: imgUrl,
       albedoBase64: b64,
@@ -110,10 +194,11 @@ export async function generateAiPbrAlbedo(
     const isAbort = err?.name === 'AbortError';
     return {
       ok: false,
+      provider: 'fal',
       prompt: rawPrompt,
       elapsedMs: Date.now() - started,
       error: isAbort
-        ? 'fal.ai 生成超時（超過 7.2 秒限制），請再試一次。'
+        ? 'fal.ai 生成超時（超過 7.6 秒限制），請再試一次。'
         : err?.message || String(err),
     };
   } finally {

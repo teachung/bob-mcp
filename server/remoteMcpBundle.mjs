@@ -404,26 +404,86 @@ render(ground=false, transparent=true)
 }
 
 // server/pbrApi.ts
+async function generateWithGemini(engineeredPrompt, rawPrompt, apiKey, timeoutMs, started) {
+  const models = [
+    "gemini-2.5-flash-image-preview",
+    "gemini-2.0-flash-exp-image-generation"
+  ];
+  let lastError = "Gemini image generation failed";
+  for (const model of models) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: engineeredPrompt }] }],
+          generationConfig: {
+            responseModalities: ["IMAGE", "TEXT"]
+          }
+        }),
+        signal: ctrl.signal
+      });
+      if (!resp.ok) {
+        const errText = await resp.text().catch(() => "");
+        lastError = `Gemini (${model}) HTTP ${resp.status}: ${errText.slice(0, 200)}`;
+        continue;
+      }
+      const data = await resp.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find((p) => p?.inlineData?.data || p?.inline_data?.data);
+      const inline = imgPart?.inlineData || imgPart?.inline_data;
+      if (inline?.data) {
+        return {
+          ok: true,
+          provider: "gemini",
+          prompt: rawPrompt,
+          albedoBase64: inline.data,
+          contentType: inline.mimeType || inline.mime_type || "image/png",
+          elapsedMs: Date.now() - started
+        };
+      }
+      lastError = `Gemini (${model}) returned no image data`;
+    } catch (err) {
+      lastError = err?.name === "AbortError" ? "Gemini \u751F\u5716\u8D85\u6642\uFF08\u8D85\u904E Vercel 10 \u79D2\u9650\u5236\uFF09\uFF0C\u8ACB\u518D\u8A66\u4E00\u6B21\u3002" : err?.message || String(err);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return {
+    ok: false,
+    provider: "gemini",
+    prompt: rawPrompt,
+    elapsedMs: Date.now() - started,
+    error: lastError
+  };
+}
 async function generateAiPbrAlbedo(opts) {
   const started = Date.now();
   const rawPrompt = String(opts.prompt || "").trim();
   if (!rawPrompt) {
     return { ok: false, prompt: "", elapsedMs: 0, error: "Missing texture prompt" };
   }
+  const geminiKey = String(opts.geminiKey || process.env.GEMINI_API_KEY || "").trim();
   const falKey = String(opts.falKey || process.env.FAL_KEY || "").trim();
-  if (!falKey) {
+  if (!geminiKey && !falKey) {
     return {
       ok: false,
       prompt: rawPrompt,
       elapsedMs: Date.now() - started,
-      error: "\u5C1A\u672A\u8A2D\u5B9A FAL_KEY\u3002\u8ACB\u5728 Vercel \u2192 Settings \u2192 Environment Variables \u52A0\u5165 FAL_KEY\uFF0C\u6216\u5728\u7DB2\u9801\u8996\u7A97\u66AB\u6642\u586B\u5165\u4F60\u7684 fal.ai API Key\u3002"
+      error: "\u5C1A\u672A\u8A2D\u5B9A GEMINI_API_KEY\uFF08\u6216 FAL_KEY\uFF09\u3002\u8ACB\u5230 https://aistudio.google.com/apikey \u514D\u8CBB\u5EFA\u7ACB API Key\uFF0C\u52A0\u5165 Vercel \u74B0\u5883\u8B8A\u6578 GEMINI_API_KEY\uFF0C\u6216\u5728\u4E0B\u65B9\u6B04\u4F4D\u66AB\u6642\u8CBC\u4E0A\u5373\u53EF\u4F7F\u7528\u3002"
     };
   }
   const engineeredPrompt = [
-    `Seamless tileable PBR albedo texture map of ${rawPrompt}`,
-    "strictly top-down orthographic view, flat even diffuse studio lighting, no cast shadows, no perspective distortion, high detail architectural material surface, 4k texture"
+    `Generate a seamless tileable square PBR albedo texture map of ${rawPrompt}`,
+    "strictly top-down orthographic 90-degree flat view, even diffuse studio lighting, zero cast shadows, zero perspective distortion, architectural material surface, no borders or frames"
   ].join(", ");
-  const timeoutMs = Math.min(Math.max(opts.timeoutMs ?? 7200, 2e3), 8200);
+  const timeoutMs = Math.min(Math.max(opts.timeoutMs ?? 7600, 2e3), 8200);
+  if (geminiKey) {
+    return await generateWithGemini(engineeredPrompt, rawPrompt, geminiKey, timeoutMs, started);
+  }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -447,6 +507,7 @@ async function generateAiPbrAlbedo(opts) {
       const errText = await resp.text().catch(() => "");
       return {
         ok: false,
+        provider: "fal",
         prompt: rawPrompt,
         elapsedMs: Date.now() - started,
         error: `fal.ai API error (${resp.status}): ${errText.slice(0, 220)}`
@@ -457,6 +518,7 @@ async function generateAiPbrAlbedo(opts) {
     if (!imgUrl) {
       return {
         ok: false,
+        provider: "fal",
         prompt: rawPrompt,
         elapsedMs: Date.now() - started,
         error: "fal.ai returned no image URL"
@@ -466,6 +528,7 @@ async function generateAiPbrAlbedo(opts) {
     if (!imgResp.ok) {
       return {
         ok: true,
+        provider: "fal",
         prompt: rawPrompt,
         albedoUrl: imgUrl,
         elapsedMs: Date.now() - started
@@ -475,6 +538,7 @@ async function generateAiPbrAlbedo(opts) {
     const b64 = Buffer.from(arrayBuf).toString("base64");
     return {
       ok: true,
+      provider: "fal",
       prompt: rawPrompt,
       albedoUrl: imgUrl,
       albedoBase64: b64,
@@ -485,9 +549,10 @@ async function generateAiPbrAlbedo(opts) {
     const isAbort = err?.name === "AbortError";
     return {
       ok: false,
+      provider: "fal",
       prompt: rawPrompt,
       elapsedMs: Date.now() - started,
-      error: isAbort ? "fal.ai \u751F\u6210\u8D85\u6642\uFF08\u8D85\u904E 7.2 \u79D2\u9650\u5236\uFF09\uFF0C\u8ACB\u518D\u8A66\u4E00\u6B21\u3002" : err?.message || String(err)
+      error: isAbort ? "fal.ai \u751F\u6210\u8D85\u6642\uFF08\u8D85\u904E 7.6 \u79D2\u9650\u5236\uFF09\uFF0C\u8ACB\u518D\u8A66\u4E00\u6B21\u3002" : err?.message || String(err)
     };
   } finally {
     clearTimeout(timer);

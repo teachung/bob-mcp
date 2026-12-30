@@ -484,13 +484,13 @@
       </div>
 
       <div style="margin-top:10px;padding:10px;background:#12151c;border:1px solid var(--border);border-radius:8px;">
-        <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#9dc0ff;">方法 2（AI 文字生成・fal.ai）：輸入材質描述 → AI 生成無縫貼圖＋自動計出全套 PBR</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#9dc0ff;">方法 2（AI 文字生成・Gemini API 免費額度 / fal.ai）：輸入材質描述 → AI 生成無縫貼圖＋自動計出全套 PBR</div>
         <div class="row" style="margin-top:0;">
           <input id="pbrPromptInput" type="text" placeholder="例：herringbone light oak wood floor / warm travertine marble" style="flex:1;padding:7px 9px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:12px;" />
           <button id="btnAiGenPbr" class="primary">AI 生成</button>
         </div>
         <div id="pbrFalKeyRow" class="row" style="margin-top:6px;">
-          <input id="pbrFalKeyInput" type="password" placeholder="選填：如 Vercel 未設 FAL_KEY，可暫時貼上你的 fal.ai Key" style="flex:1;padding:6px 9px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:11px;" />
+          <input id="pbrFalKeyInput" type="password" placeholder="選填：如 Vercel 未設 GEMINI_API_KEY，可暫時貼上 AIza...（免費申請：aistudio.google.com/apikey）" style="flex:1;padding:6px 9px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:11px;" />
         </div>
       </div>
 
@@ -1088,14 +1088,14 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
         return;
       }
       btnAiGenPbr.disabled = true;
-      pbrStatus.textContent = '正在呼叫 fal.ai 生成無縫 AI 材質貼圖（約 2–5 秒）...';
+      pbrStatus.textContent = '正在呼叫 AI 生成無縫材質貼圖（約 2–6 秒）...';
       try {
         const res = await fetch('/api/bob/pbr', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             prompt,
-            falKey: pbrFalKeyInput.value.trim() || undefined
+            apiKey: pbrFalKeyInput.value.trim() || undefined
           })
         });
         const data = await res.json();
@@ -1143,7 +1143,7 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
     async function init() {
       try {
         const cfg = await fetch('/api/bob/config').then((r) => r.json());
-        if (cfg.hasFalKey) {
+        if (cfg.hasAiPbrKey) {
           document.getElementById('pbrFalKeyRow').style.display = 'none';
         }
         if (Array.isArray(cfg.examples)) {
