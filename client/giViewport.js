@@ -206,8 +206,44 @@ export async function createBobGIViewport(container, onStatus) {
   const planarMirrorMeshes = [];
   let mirrorShowcase = null;
   let mirrorShowcaseVisible = false;
+  let clayMode = false;
   let active = false;
   let rafId = 0;
+
+  const clayMaterial = new THREE.MeshStandardMaterial({
+    color: 0xe8e6e2,
+    roughness: 0.88,
+    metalness: 0.0,
+    envMapIntensity: 0.25,
+  });
+  clayMaterial.shadowSide = THREE.DoubleSide;
+
+  function applyClayMode(enabled) {
+    clayMode = Boolean(enabled);
+    if (!modelRoot) return;
+    modelRoot.traverse((obj) => {
+      if (!obj.isMesh) return;
+      if (planarMirrorMeshes.includes(obj)) return;
+      if (clayMode) {
+        if (!obj.userData._origMaterial) {
+          obj.userData._origMaterial = obj.material;
+        }
+        // Keep emissive lamp bulbs glowing in Clay mode
+        const mats = Array.isArray(obj.userData._origMaterial)
+          ? obj.userData._origMaterial
+          : [obj.userData._origMaterial];
+        const isEmissive = mats.some((m) => m && (m.emissiveIntensity ?? 0) > 0.5 && m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.1);
+        if (!isEmissive) {
+          obj.material = clayMaterial;
+        }
+      } else if (obj.userData._origMaterial) {
+        obj.material = obj.userData._origMaterial;
+      }
+    });
+    roomCubeDirty = true;
+    mirrorShowcase?.markDirty();
+    pipeline.resetTemporalHistory();
+  }
 
   // Real-time 360° interior CubeCamera so brass, chrome, gold & glossy Bob objects reflect the real room!
   const roomCubeRT = new THREE.CubeRenderTarget(256, {
@@ -474,6 +510,7 @@ export async function createBobGIViewport(container, onStatus) {
 
     updateSun();
     applyBobScriptLights(lastScriptText);
+    if (clayMode) applyClayMode(true);
     roomCubeDirty = true;
     mirrorShowcase?.markDirty();
     pipeline.resetTemporalHistory();
@@ -567,7 +604,18 @@ export async function createBobGIViewport(container, onStatus) {
       pipeline.notifySceneChanged(4);
     },
     setDebugView(mode) {
-      pipeline.debugViewNode.value = Number(mode) || 0;
+      if (mode === 'clay') {
+        applyClayMode(true);
+        pipeline.debugViewNode.value = 0;
+        pipeline.setSSREnabled(false);
+      } else {
+        if (clayMode) {
+          applyClayMode(false);
+          const ssrChk = document.getElementById('giSsrToggle');
+          pipeline.setSSREnabled(ssrChk ? ssrChk.checked : true);
+        }
+        pipeline.debugViewNode.value = Number(mode) || 0;
+      }
     },
     addCeilingSpot() {
       const idx = spotLights.length;
