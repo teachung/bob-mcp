@@ -291,6 +291,7 @@
         </select>
         <button id="btnImportCad">匯入 DWG / DXF 底圖</button>
         <button id="btnImportImg">匯入圖片底圖</button>
+        <button id="btnPbrGen">🎨 PBR 材質器</button>
         <button id="btnBuild" class="primary">建置 3D 模型</button>
         <button id="btnRenderFast">快速算圖 (PNG)</button>
         <button id="btnRenderPath">光追預覽 (Preview)</button>
@@ -468,6 +469,88 @@
       <div class="row" style="justify-content:flex-end;margin-top:14px;">
         <button id="btnCloseImg">取消</button>
         <button id="btnDoImportImg" class="primary">建立圖片底圖</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pbrModal" class="modal-backdrop">
+    <div class="modal" style="width:min(620px,100%);max-height:90vh;overflow:auto;">
+      <h3>🎨 自動 PBR 材質生成器（免費單圖轉 PBR ＋ AI 文字生 PBR）</h3>
+      <p>即時生成 <strong>無縫 Albedo + Normal + Roughness + Bump</strong> 四張完整貼圖，一鍵套用到 <strong>⚡ Real-Time GI</strong> 與 Bob 光追。</p>
+
+      <div style="margin-top:10px;padding:10px;background:#12151c;border:1px solid var(--border);border-radius:8px;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#9dc0ff;">方法 1（免費零 API）：上傳任何材質相片 → 瀏覽器自動無縫平鋪＋計出全套 PBR</div>
+        <input id="pbrFileInput" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%;font-size:12px;color:var(--text);" />
+      </div>
+
+      <div style="margin-top:10px;padding:10px;background:#12151c;border:1px solid var(--border);border-radius:8px;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#9dc0ff;">方法 2（AI 文字生成・fal.ai）：輸入材質描述 → AI 生成無縫貼圖＋自動計出全套 PBR</div>
+        <div class="row" style="margin-top:0;">
+          <input id="pbrPromptInput" type="text" placeholder="例：herringbone light oak wood floor / warm travertine marble" style="flex:1;padding:7px 9px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:12px;" />
+          <button id="btnAiGenPbr" class="primary">AI 生成</button>
+        </div>
+        <div id="pbrFalKeyRow" class="row" style="margin-top:6px;">
+          <input id="pbrFalKeyInput" type="password" placeholder="選填：如 Vercel 未設 FAL_KEY，可暫時貼上你的 fal.ai Key" style="flex:1;padding:6px 9px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:11px;" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <label style="font-size:12px;flex:1;">
+          套用對象（物件/材質關鍵字）：
+          <input id="pbrTargetInput" type="text" value="floor" list="pbrTargetList" style="width:100%;margin-top:4px;padding:6px 8px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:12px;" />
+          <datalist id="pbrTargetList">
+            <option value="floor"></option>
+            <option value="table"></option>
+            <option value="wall_back"></option>
+            <option value="wall_left"></option>
+            <option value="sofa"></option>
+            <option value="all"></option>
+          </datalist>
+        </label>
+        <label style="font-size:12px;width:95px;">
+          平鋪倍數：
+          <input id="pbrRepeatInput" type="number" value="1.0" step="0.25" min="0.25" max="10" style="width:100%;margin-top:4px;padding:6px 8px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:12px;" />
+        </label>
+        <label style="font-size:12px;width:95px;">
+          基礎粗糙度：
+          <input id="pbrRoughInput" type="number" value="0.48" step="0.05" min="0.1" max="0.95" style="width:100%;margin-top:4px;padding:6px 8px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:12px;" />
+        </label>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;">
+          <input id="pbrSeamlessChk" type="checkbox" checked /> 自動無縫平鋪 (Seamless)
+        </label>
+        <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
+          法線凹凸強度：
+          <input id="pbrNormalStrength" type="range" min="0.4" max="5" step="0.2" value="2.2" style="width:110px;" />
+        </label>
+      </div>
+
+      <div id="pbrPreviewGrid" style="display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;">
+        <div style="text-align:center;font-size:11px;color:var(--muted);">
+          <img id="pbrPrevAlbedo" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--border);" />
+          <div>Albedo</div>
+        </div>
+        <div style="text-align:center;font-size:11px;color:var(--muted);">
+          <img id="pbrPrevNormal" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--border);" />
+          <div>Normal</div>
+        </div>
+        <div style="text-align:center;font-size:11px;color:var(--muted);">
+          <img id="pbrPrevRough" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--border);" />
+          <div>Roughness</div>
+        </div>
+        <div style="text-align:center;font-size:11px;color:var(--muted);">
+          <img id="pbrPrevBump" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--border);" />
+          <div>Bump</div>
+        </div>
+      </div>
+
+      <div id="pbrStatus" style="font-size:12px;color:var(--muted);margin-top:8px;min-height:18px;"></div>
+
+      <div class="row" style="justify-content:flex-end;margin-top:12px;">
+        <button id="btnClosePbr">關閉</button>
+        <button id="btnApplyPbr" class="primary" disabled>套用到 3D 模型（即時 GI）</button>
       </div>
     </div>
   </div>
@@ -929,6 +1012,126 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
       }
     };
 
+    // PBR Texture Generator Modal (Free Image->PBR + fal.ai Text->PBR)
+    const pbrModal = document.getElementById('pbrModal');
+    const pbrFileInput = document.getElementById('pbrFileInput');
+    const pbrPromptInput = document.getElementById('pbrPromptInput');
+    const pbrFalKeyInput = document.getElementById('pbrFalKeyInput');
+    const pbrTargetInput = document.getElementById('pbrTargetInput');
+    const pbrTargetList = document.getElementById('pbrTargetList');
+    const pbrRepeatInput = document.getElementById('pbrRepeatInput');
+    const pbrRoughInput = document.getElementById('pbrRoughInput');
+    const pbrSeamlessChk = document.getElementById('pbrSeamlessChk');
+    const pbrNormalStrength = document.getElementById('pbrNormalStrength');
+    const pbrPreviewGrid = document.getElementById('pbrPreviewGrid');
+    const pbrStatus = document.getElementById('pbrStatus');
+    const btnAiGenPbr = document.getElementById('btnAiGenPbr');
+    const btnApplyPbr = document.getElementById('btnApplyPbr');
+    let lastPbrSourceBitmap = null;
+    let lastPbrPack = null;
+
+    document.getElementById('btnPbrGen').onclick = () => {
+      pbrStatus.textContent = '';
+      if (giViewport) {
+        const names = giViewport.listMeshNames();
+        if (names.length) {
+          pbrTargetList.innerHTML = names.map((n) => `<option value="${n}"></option>`).join('') + '<option value="all"></option>';
+        }
+      }
+      pbrModal.classList.add('open');
+    };
+    document.getElementById('btnClosePbr').onclick = () => pbrModal.classList.remove('open');
+    pbrModal.onclick = (e) => { if (e.target === pbrModal) pbrModal.classList.remove('open'); };
+
+    async function rebuildPbrPreviewFromBitmap(bitmap) {
+      lastPbrSourceBitmap = bitmap;
+      pbrStatus.textContent = '正在計算無縫 Albedo + Normal + Roughness + Bump...';
+      const vp = await ensureGiViewport();
+      const pack = await vp.generatePbrFromSource(bitmap, {
+        size: 512,
+        seamless: pbrSeamlessChk.checked,
+        normalStrength: Number(pbrNormalStrength.value) || 2.2,
+        baseRoughness: Number(pbrRoughInput.value) || 0.48,
+        repeat: Number(pbrRepeatInput.value) || 1.0
+      });
+      lastPbrPack = pack;
+      document.getElementById('pbrPrevAlbedo').src = pack.albedoDataUrl;
+      document.getElementById('pbrPrevNormal').src = pack.normalDataUrl;
+      document.getElementById('pbrPrevRough').src = pack.roughDataUrl;
+      document.getElementById('pbrPrevBump').src = pack.bumpDataUrl;
+      pbrPreviewGrid.style.display = 'grid';
+      btnApplyPbr.disabled = false;
+      pbrStatus.textContent = '全套 4 張 PBR 貼圖已生成！選擇套用對象後按「套用到 3D 模型」。';
+    }
+
+    pbrFileInput.onchange = async () => {
+      const file = pbrFileInput.files?.[0];
+      if (!file) return;
+      try {
+        const bitmap = await createImageBitmap(file);
+        await rebuildPbrPreviewFromBitmap(bitmap);
+      } catch (e) {
+        pbrStatus.textContent = '圖片讀取失敗：' + String(e);
+      }
+    };
+
+    for (const el of [pbrSeamlessChk, pbrNormalStrength, pbrRoughInput, pbrRepeatInput]) {
+      el.onchange = () => {
+        if (lastPbrSourceBitmap) void rebuildPbrPreviewFromBitmap(lastPbrSourceBitmap);
+      };
+    }
+
+    btnAiGenPbr.onclick = async () => {
+      const prompt = pbrPromptInput.value.trim();
+      if (!prompt) {
+        pbrStatus.textContent = '請先輸入材質描述（例如 herringbone oak wood floor）。';
+        return;
+      }
+      btnAiGenPbr.disabled = true;
+      pbrStatus.textContent = '正在呼叫 fal.ai 生成無縫 AI 材質貼圖（約 2–5 秒）...';
+      try {
+        const res = await fetch('/api/bob/pbr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt,
+            falKey: pbrFalKeyInput.value.trim() || undefined
+          })
+        });
+        const data = await res.json();
+        if (!data.ok || !data.albedoBase64) {
+          pbrStatus.textContent = data.error || 'AI 貼圖生成失敗';
+          return;
+        }
+        const blob = base64ToBlob(data.albedoBase64, data.contentType || 'image/png');
+        const bitmap = await createImageBitmap(blob);
+        await rebuildPbrPreviewFromBitmap(bitmap);
+        pbrStatus.textContent = `AI 材質生成完成 (${data.elapsedMs} ms)！已自動計出 Normal / Roughness / Bump。`;
+      } catch (e) {
+        pbrStatus.textContent = 'AI 生成錯誤：' + String(e);
+      } finally {
+        btnAiGenPbr.disabled = false;
+      }
+    };
+
+    btnApplyPbr.onclick = async () => {
+      if (!lastPbrPack) return;
+      const target = pbrTargetInput.value.trim() || 'floor';
+      const safeSlot = target.replace(/[^a-zA-Z0-9_-]/g, '_') || 'custom';
+      // Save PBR PNGs into currentAssets so Bob CPU Path Tracer can also use them!
+      currentAssets = {
+        ...(currentAssets || {}),
+        [`pbr_${safeSlot}_albedo.png`]: lastPbrPack.albedoDataUrl.split(',')[1],
+        [`pbr_${safeSlot}_rough.png`]: lastPbrPack.roughDataUrl.split(',')[1],
+        [`pbr_${safeSlot}_bump.png`]: lastPbrPack.bumpDataUrl.split(',')[1]
+      };
+      await setViewMode('gi');
+      const vp = await ensureGiViewport();
+      const count = vp.applyCustomPbr(target, lastPbrPack.textures, 0.85);
+      pbrModal.classList.remove('open');
+      setStatus(`🎨 已套用全套 PBR 貼圖到「${target}」（匹配 ${count} 個物件）`, 'ok');
+    };
+
     // MCP Modal
     const mcpModal = document.getElementById('mcpModal');
     document.getElementById('btnMcp').onclick = () => mcpModal.classList.add('open');
@@ -940,6 +1143,9 @@ camera((2.2, -2.6, 1.5), (0.1, 0, 0.45), fov=34)
     async function init() {
       try {
         const cfg = await fetch('/api/bob/config').then((r) => r.json());
+        if (cfg.hasFalKey) {
+          document.getElementById('pbrFalKeyRow').style.display = 'none';
+        }
         if (Array.isArray(cfg.examples)) {
           for (const ex of cfg.examples) {
             const opt = document.createElement('option');

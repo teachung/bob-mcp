@@ -22,6 +22,18 @@ export {
   type BobExportFormat,
 } from './bobRunner.js';
 
+import {
+  generateAiPbrAlbedo,
+  type GenerateAiPbrOptions,
+  type GenerateAiPbrResult,
+} from './pbrApi.js';
+
+export {
+  generateAiPbrAlbedo,
+  type GenerateAiPbrOptions,
+  type GenerateAiPbrResult,
+} from './pbrApi.js';
+
 export {
   convertCadToBob,
   type ConvertCadOptions,
@@ -285,6 +297,54 @@ export function createRemoteMcpServer(opts: RemoteMcpServerOptions) {
           type: 'image' as const,
           data: res.pngBuffer.toString('base64'),
           mimeType: 'image/png',
+        });
+      }
+
+      return {
+        isError: !res.ok,
+        content,
+      };
+    }
+  );
+
+  server.tool(
+    'bob_generate_pbr',
+    'Generate a seamless tileable AI PBR albedo texture from a text prompt via fal.ai (requires FAL_KEY on Vercel). Returns the texture image, URL, and ready-to-use Bob mat() code.',
+    {
+      prompt: z.string().min(2).describe('Material description in English, e.g. "herringbone light oak wood floor", "warm travertine marble tile", "woven sage linen fabric".'),
+      materialName: z.string().optional().default('custom_pbr').describe('Short filename prefix (e.g. "oak_floor").'),
+    },
+    async ({ prompt, materialName }) => {
+      const res = await generateAiPbrAlbedo({ prompt });
+      const safeName = String(materialName || 'custom_pbr').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const content: Array<
+        | { type: 'text'; text: string }
+        | { type: 'image'; data: string; mimeType: string }
+      > = [
+        {
+          type: 'text' as const,
+          text: JSON.stringify(
+            {
+              ok: res.ok,
+              prompt: res.prompt,
+              albedoUrl: res.albedoUrl,
+              elapsedMs: res.elapsedMs,
+              error: res.error,
+              bobMaterialSnippet: res.ok
+                ? `mat("${safeName}", texture="pbr_${safeName}_albedo.png", rough_tex="pbr_${safeName}_rough.png", bump_tex="pbr_${safeName}_bump.png", tscale=1.0)`
+                : undefined,
+            },
+            null,
+            2
+          ),
+        },
+      ];
+
+      if (res.ok && res.albedoBase64) {
+        content.push({
+          type: 'image' as const,
+          data: res.albedoBase64,
+          mimeType: res.contentType || 'image/png',
         });
       }
 

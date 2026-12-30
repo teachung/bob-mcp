@@ -9,6 +9,7 @@ import { analyzeRoomGeometry } from './lighting/roomAnalysis.js';
 import { SpotLightItem, AreaLightItem } from './lighting/lightRig.js';
 import { createMirrorShowcase } from './lighting/mirrors.js';
 import { applyProceduralBobTextures } from './lighting/proceduralTextures.js';
+import { generatePbrMapsFromImageSource, applyPbrPackToMatchingMeshes } from './lighting/pbrGenerator.js';
 import { reflector, vec3 } from 'three/tsl';
 
 export async function createBobGIViewport(container, onStatus) {
@@ -204,6 +205,7 @@ export async function createBobGIViewport(container, onStatus) {
   let lastScriptText = '';
   const scriptLights = [];
   const planarMirrorMeshes = [];
+  const customPbrOverrides = new Map(); // targetKeyword -> { textures, normalScale }
   let mirrorShowcase = null;
   let mirrorShowcaseVisible = false;
   let clayMode = false;
@@ -510,6 +512,9 @@ export async function createBobGIViewport(container, onStatus) {
 
     updateSun();
     applyBobScriptLights(lastScriptText);
+    for (const [kw, entry] of customPbrOverrides.entries()) {
+      applyPbrPackToMatchingMeshes(modelRoot, kw, entry.textures, entry.normalScale);
+    }
     if (clayMode) applyClayMode(true);
     roomCubeDirty = true;
     mirrorShowcase?.markDirty();
@@ -676,6 +681,29 @@ export async function createBobGIViewport(container, onStatus) {
     syncScriptCamera(scriptText) {
       if (scriptText) lastScriptText = scriptText;
       return applyBobScriptCamera(lastScriptText);
+    },
+    listMeshNames() {
+      if (!modelRoot) return [];
+      const names = new Set();
+      modelRoot.traverse((obj) => {
+        if (obj.isMesh && obj.name) names.add(obj.name);
+      });
+      return Array.from(names);
+    },
+    async generatePbrFromSource(imageSource, opts) {
+      return await generatePbrMapsFromImageSource(imageSource, opts);
+    },
+    applyCustomPbr(targetKeyword, textures, normalScale = 0.75) {
+      const kw = String(targetKeyword || 'all').trim();
+      customPbrOverrides.set(kw, { textures, normalScale });
+      const count = modelRoot ? applyPbrPackToMatchingMeshes(modelRoot, kw, textures, normalScale) : 0;
+      roomCubeDirty = true;
+      mirrorShowcase?.markDirty();
+      pipeline.resetTemporalHistory();
+      return count;
+    },
+    clearCustomPbr() {
+      customPbrOverrides.clear();
     },
   };
 }

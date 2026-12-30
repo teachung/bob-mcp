@@ -242,7 +242,15 @@ async function handleRemoteMcp(req: any, res: any) {
 }
 
 async function handleBobWebApi(req: any, res: any) {
-  const { listBobExamples, readBobExample, runBobEval, runBobRender, runBobSpec, convertCadToBob } = await getBundle();
+  const {
+    listBobExamples,
+    readBobExample,
+    runBobEval,
+    runBobRender,
+    runBobSpec,
+    convertCadToBob,
+    generateAiPbrAlbedo,
+  } = await getBundle();
   const pathOnly = String(req.url || '').split('?')[0];
   const op = String(req.query?.op || pathOnly.replace(/^\/api\/bob\/?/, '') || '').toLowerCase();
 
@@ -250,6 +258,7 @@ async function handleBobWebApi(req: any, res: any) {
     return res.status(200).json({
       ok: true,
       googleClientId: String(process.env.GOOGLE_CLIENT_ID || '').trim() || null,
+      hasFalKey: Boolean(String(process.env.FAL_KEY || '').trim()),
       mcpBaseUrl: `${getAppOrigin(req)}/api/mcp`,
       examples: listBobExamples(),
     });
@@ -347,6 +356,20 @@ async function handleBobWebApi(req: any, res: any) {
       scale: typeof body.scale === 'number' && body.scale > 0 ? body.scale : undefined,
       wallLayers: Array.isArray(body.wallLayers) ? body.wallLayers.map(String) : undefined,
       maxSegments: typeof body.maxSegments === 'number' ? body.maxSegments : undefined,
+    });
+    return res.status(result.ok ? 200 : 422).json(result);
+  }
+
+  if (op === 'pbr' && req.method === 'POST') {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    const prompt = String(body.prompt || '').trim();
+    if (!prompt) {
+      return res.status(400).json({ ok: false, error: 'Missing texture prompt' });
+    }
+    const result = await generateAiPbrAlbedo({
+      prompt,
+      falKey: typeof body.falKey === 'string' && body.falKey.trim() ? body.falKey.trim() : undefined,
+      imageSize: body.imageSize === 'square_hd' ? 'square_hd' : 'square',
     });
     return res.status(result.ok ? 200 : 422).json(result);
   }

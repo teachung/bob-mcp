@@ -403,6 +403,97 @@ render(ground=false, transparent=true)
   };
 }
 
+// server/pbrApi.ts
+async function generateAiPbrAlbedo(opts) {
+  const started = Date.now();
+  const rawPrompt = String(opts.prompt || "").trim();
+  if (!rawPrompt) {
+    return { ok: false, prompt: "", elapsedMs: 0, error: "Missing texture prompt" };
+  }
+  const falKey = String(opts.falKey || process.env.FAL_KEY || "").trim();
+  if (!falKey) {
+    return {
+      ok: false,
+      prompt: rawPrompt,
+      elapsedMs: Date.now() - started,
+      error: "\u5C1A\u672A\u8A2D\u5B9A FAL_KEY\u3002\u8ACB\u5728 Vercel \u2192 Settings \u2192 Environment Variables \u52A0\u5165 FAL_KEY\uFF0C\u6216\u5728\u7DB2\u9801\u8996\u7A97\u66AB\u6642\u586B\u5165\u4F60\u7684 fal.ai API Key\u3002"
+    };
+  }
+  const engineeredPrompt = [
+    `Seamless tileable PBR albedo texture map of ${rawPrompt}`,
+    "strictly top-down orthographic view, flat even diffuse studio lighting, no cast shadows, no perspective distortion, high detail architectural material surface, 4k texture"
+  ].join(", ");
+  const timeoutMs = Math.min(Math.max(opts.timeoutMs ?? 7200, 2e3), 8200);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const resp = await fetch("https://fal.run/fal-ai/flux/schnell", {
+      method: "POST",
+      headers: {
+        Authorization: `Key ${falKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        prompt: engineeredPrompt,
+        image_size: opts.imageSize || "square",
+        num_inference_steps: 4,
+        num_images: 1,
+        enable_safety_checker: false,
+        output_format: "png"
+      }),
+      signal: ctrl.signal
+    });
+    if (!resp.ok) {
+      const errText = await resp.text().catch(() => "");
+      return {
+        ok: false,
+        prompt: rawPrompt,
+        elapsedMs: Date.now() - started,
+        error: `fal.ai API error (${resp.status}): ${errText.slice(0, 220)}`
+      };
+    }
+    const data = await resp.json();
+    const imgUrl = data?.images?.[0]?.url;
+    if (!imgUrl) {
+      return {
+        ok: false,
+        prompt: rawPrompt,
+        elapsedMs: Date.now() - started,
+        error: "fal.ai returned no image URL"
+      };
+    }
+    const imgResp = await fetch(imgUrl, { signal: ctrl.signal });
+    if (!imgResp.ok) {
+      return {
+        ok: true,
+        prompt: rawPrompt,
+        albedoUrl: imgUrl,
+        elapsedMs: Date.now() - started
+      };
+    }
+    const arrayBuf = await imgResp.arrayBuffer();
+    const b64 = Buffer.from(arrayBuf).toString("base64");
+    return {
+      ok: true,
+      prompt: rawPrompt,
+      albedoUrl: imgUrl,
+      albedoBase64: b64,
+      contentType: imgResp.headers.get("content-type") || "image/png",
+      elapsedMs: Date.now() - started
+    };
+  } catch (err) {
+    const isAbort = err?.name === "AbortError";
+    return {
+      ok: false,
+      prompt: rawPrompt,
+      elapsedMs: Date.now() - started,
+      error: isAbort ? "fal.ai \u751F\u6210\u8D85\u6642\uFF08\u8D85\u904E 7.2 \u79D2\u9650\u5236\uFF09\uFF0C\u8ACB\u518D\u8A66\u4E00\u6B21\u3002" : err?.message || String(err)
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // server/cadToBob.ts
 import { DwgReader, DxfReader, Line, LwPolyline, Polyline2D, Polyline3D, Circle, Arc, Ellipse, Spline, Insert } from "@node-projects/acad-ts";
 var IDENTITY_TRANSFORM = { tx: 0, ty: 0, sx: 1, sy: 1, rotRad: 0 };
@@ -995,6 +1086,46 @@ function createRemoteMcpServer(opts) {
       };
     }
   );
+  server.tool(
+    "bob_generate_pbr",
+    "Generate a seamless tileable AI PBR albedo texture from a text prompt via fal.ai (requires FAL_KEY on Vercel). Returns the texture image, URL, and ready-to-use Bob mat() code.",
+    {
+      prompt: z.string().min(2).describe('Material description in English, e.g. "herringbone light oak wood floor", "warm travertine marble tile", "woven sage linen fabric".'),
+      materialName: z.string().optional().default("custom_pbr").describe('Short filename prefix (e.g. "oak_floor").')
+    },
+    async ({ prompt, materialName }) => {
+      const res = await generateAiPbrAlbedo({ prompt });
+      const safeName = String(materialName || "custom_pbr").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const content = [
+        {
+          type: "text",
+          text: JSON.stringify(
+            {
+              ok: res.ok,
+              prompt: res.prompt,
+              albedoUrl: res.albedoUrl,
+              elapsedMs: res.elapsedMs,
+              error: res.error,
+              bobMaterialSnippet: res.ok ? `mat("${safeName}", texture="pbr_${safeName}_albedo.png", rough_tex="pbr_${safeName}_rough.png", bump_tex="pbr_${safeName}_bump.png", tscale=1.0)` : void 0
+            },
+            null,
+            2
+          )
+        }
+      ];
+      if (res.ok && res.albedoBase64) {
+        content.push({
+          type: "image",
+          data: res.albedoBase64,
+          mimeType: res.contentType || "image/png"
+        });
+      }
+      return {
+        isError: !res.ok,
+        content
+      };
+    }
+  );
   return server;
 }
 export {
@@ -1002,6 +1133,7 @@ export {
   compressScriptToHash,
   convertCadToBob,
   createRemoteMcpServer,
+  generateAiPbrAlbedo,
   listBobExamples,
   readBobExample,
   runBobEval,
