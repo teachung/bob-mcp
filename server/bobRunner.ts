@@ -401,16 +401,28 @@ function stripCameraAndRender(script: string): string {
 
 function makeSilhouettePng(src: PNG, bgTol = 20): PNG {
   const out = new PNG({ width: src.width, height: src.height });
-  // Sample top-left corner as background color
+  // Prefer exact alpha channel when rendered with transparent=true
+  let hasTransparency = false;
+  for (let i = 3; i < src.data.length; i += 16) {
+    if (src.data[i] < 250) {
+      hasTransparency = true;
+      break;
+    }
+  }
   const bgR = src.data[0];
   const bgG = src.data[1];
   const bgB = src.data[2];
   for (let i = 0; i < src.data.length; i += 4) {
-    const dr = src.data[i] - bgR;
-    const dg = src.data[i + 1] - bgG;
-    const db = src.data[i + 2] - bgB;
-    const dist = Math.sqrt(dr * dr + dg * dg + db * db);
-    const val = dist > bgTol ? 255 : 0;
+    let fg = false;
+    if (hasTransparency) {
+      fg = src.data[i + 3] > 128;
+    } else {
+      const dr = src.data[i] - bgR;
+      const dg = src.data[i + 1] - bgG;
+      const db = src.data[i + 2] - bgB;
+      fg = Math.sqrt(dr * dr + dg * dg + db * db) > bgTol;
+    }
+    const val = fg ? 255 : 0;
     out.data[i] = val;
     out.data[i + 1] = val;
     out.data[i + 2] = val;
@@ -428,9 +440,10 @@ function blitPng(dst: PNG, src: PNG, dx: number, dy: number) {
       if (tx < 0 || tx >= dst.width) continue;
       const si = (y * src.width + x) * 4;
       const di = (ty * dst.width + tx) * 4;
-      dst.data[di] = src.data[si];
-      dst.data[di + 1] = src.data[si + 1];
-      dst.data[di + 2] = src.data[si + 2];
+      const a = src.data[si + 3] / 255;
+      dst.data[di] = Math.round(src.data[si] * a + dst.data[di] * (1 - a));
+      dst.data[di + 1] = Math.round(src.data[si + 1] * a + dst.data[di + 1] * (1 - a));
+      dst.data[di + 2] = Math.round(src.data[si + 2] * a + dst.data[di + 2] * (1 - a));
       dst.data[di + 3] = 255;
     }
   }
@@ -473,7 +486,7 @@ export async function runBobQaSheet(
       const ax = +(Math.sin(rad) * dist).toFixed(4);
       const ay = +(-Math.cos(rad) * dist).toFixed(4);
       const az = +cz.toFixed(4);
-      const viewScript = `${baseScript}\ncamera((${ax}, ${ay}, ${az}), (0, 0, ${tz}), fov=38)\n`;
+      const viewScript = `${baseScript}\ncamera((${ax}, ${ay}, ${az}), (0, 0, ${tz}), fov=38)\nrender(ground=false, transparent=true)\n`;
       return runBobRender(viewScript, {
         size: `${tile}x${tile}`,
         fast: true,
