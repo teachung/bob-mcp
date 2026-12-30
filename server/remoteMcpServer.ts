@@ -5,6 +5,7 @@ import {
   listBobExamples,
   readBobExample,
   runBobEval,
+  runBobQaSheet,
   runBobRender,
   runBobSpec,
 } from './bobRunner.js';
@@ -15,6 +16,7 @@ export {
   listBobExamples,
   readBobExample,
   runBobEval,
+  runBobQaSheet,
   runBobRender,
   runBobSpec,
   type BobExportFormat,
@@ -210,6 +212,63 @@ export function createRemoteMcpServer(opts: RemoteMcpServerOptions) {
               ok: res.ok,
               uid: user.uid,
               title: title || 'bob-render',
+              pngBytes: res.pngBytes,
+              elapsedMs: res.elapsedMs,
+              viewerUrl,
+              report: res.report,
+            },
+            null,
+            2
+          ),
+        },
+      ];
+
+      if (res.ok && res.pngBuffer) {
+        content.push({
+          type: 'image' as const,
+          data: res.pngBuffer.toString('base64'),
+          mimeType: 'image/png',
+        });
+      }
+
+      return {
+        isError: !res.ok,
+        content,
+      };
+    }
+  );
+
+  server.tool(
+    'bob_qa_sheet',
+    'Visual QA diagnostic sheet for 3D character & complex modeling: renders 4 fixed turnaround angles (Front 0°, 3/4 45°, Side 90°, Back 180°) in parallel and stitches them into ONE PNG (left 2x2 beauty + right 2x2 B&W silhouette masks) to catch silhouette, head/neck/back defects and clipping in a single token-efficient call.',
+    {
+      script: z.string().min(1).describe('Complete Bob .pipe 3D script (existing camera() is ignored for the 4 fixed turnaround angles).'),
+      title: z.string().optional().describe('Short model title.'),
+      distance: z.number().min(0.3).max(80).optional().default(2.8).describe('Camera orbit radius in meters (default 2.8m, good for human-scale characters).'),
+      targetZ: z.number().optional().default(0.85).describe('Look-at Z height in meters (default 0.85m for character torso/head center).'),
+      camZ: z.number().optional().describe('Optional camera Z height in meters (defaults slightly above targetZ).'),
+      tileSize: z.number().int().min(128).max(384).optional().default(256).describe('Per-view tile size in pixels (default 256 -> 1024x512 combined sheet).'),
+      includeSilhouette: z.boolean().optional().default(true).describe('Include right-side 2x2 black-and-white silhouette masks for proportion & outline checks (default true).'),
+    },
+    async ({ script, title, distance, targetZ, camZ, tileSize, includeSilhouette }) => {
+      const res = await runBobQaSheet(script, { distance, targetZ, camZ, tileSize, includeSilhouette });
+      const viewerUrl = buildViewerUrl(appOrigin, script, title || 'bob-character-qa');
+
+      const content: Array<
+        | { type: 'text'; text: string }
+        | { type: 'image'; data: string; mimeType: string }
+      > = [
+        {
+          type: 'text' as const,
+          text: JSON.stringify(
+            {
+              ok: res.ok,
+              uid: user.uid,
+              title: title || 'bob-character-qa',
+              layout: includeSilhouette
+                ? 'Left 2x2: Front(0°), 3/4(45°), Side(90°), Back(180°) | Right 2x2: B&W Silhouette Masks'
+                : '2x2: Front(0°), 3/4(45°), Side(90°), Back(180°)',
+              dimensions: `${res.width}x${res.height}`,
               pngBytes: res.pngBytes,
               elapsedMs: res.elapsedMs,
               viewerUrl,

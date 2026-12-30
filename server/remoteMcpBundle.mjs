@@ -9,6 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
+import { PNG } from "pngjs";
 var DEFAULT_TIMEOUT_MS = 7500;
 var cachedBobBinaryPath = null;
 function resolveRepoRoot() {
@@ -271,6 +272,121 @@ function buildViewerUrl(appOrigin, script, title) {
   const hash = compressScriptToHash(script);
   const titleParam = title ? `?title=${encodeURIComponent(title)}` : "";
   return `${base}/${titleParam}#s=${hash}`;
+}
+function stripCameraAndRender(script) {
+  return script.split(/\r?\n/).filter((line) => !/^\s*(camera|render)\s*\(/.test(line)).join("\n");
+}
+function makeSilhouettePng(src, bgTol = 20) {
+  const out = new PNG({ width: src.width, height: src.height });
+  const bgR = src.data[0];
+  const bgG = src.data[1];
+  const bgB = src.data[2];
+  for (let i = 0; i < src.data.length; i += 4) {
+    const dr = src.data[i] - bgR;
+    const dg = src.data[i + 1] - bgG;
+    const db = src.data[i + 2] - bgB;
+    const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+    const val = dist > bgTol ? 255 : 0;
+    out.data[i] = val;
+    out.data[i + 1] = val;
+    out.data[i + 2] = val;
+    out.data[i + 3] = 255;
+  }
+  return out;
+}
+function blitPng(dst, src, dx, dy) {
+  for (let y = 0; y < src.height; y++) {
+    const ty = dy + y;
+    if (ty < 0 || ty >= dst.height) continue;
+    for (let x = 0; x < src.width; x++) {
+      const tx = dx + x;
+      if (tx < 0 || tx >= dst.width) continue;
+      const si = (y * src.width + x) * 4;
+      const di = (ty * dst.width + tx) * 4;
+      dst.data[di] = src.data[si];
+      dst.data[di + 1] = src.data[si + 1];
+      dst.data[di + 2] = src.data[si + 2];
+      dst.data[di + 3] = 255;
+    }
+  }
+}
+async function runBobQaSheet(script, opts = {}) {
+  const started = Date.now();
+  const tile = Math.min(Math.max(Math.round(opts.tileSize ?? 256), 128), 384);
+  const dist = Math.min(Math.max(opts.distance ?? 2.8, 0.3), 80);
+  const tz = opts.targetZ ?? 0.85;
+  const cz = opts.camZ ?? tz + dist * 0.18;
+  const includeSil = opts.includeSilhouette !== false;
+  const baseScript = stripCameraAndRender(script);
+  const views = [
+    { label: "Front (0\xB0)", deg: 0 },
+    { label: "3/4 (45\xB0)", deg: 45 },
+    { label: "Side (90\xB0)", deg: 90 },
+    { label: "Back (180\xB0)", deg: 180 }
+  ];
+  const renders = await Promise.all(
+    views.map((v) => {
+      const rad = v.deg * Math.PI / 180;
+      const ax = +(Math.sin(rad) * dist).toFixed(4);
+      const ay = +(-Math.cos(rad) * dist).toFixed(4);
+      const az = +cz.toFixed(4);
+      const viewScript = `${baseScript}
+camera((${ax}, ${ay}, ${az}), (0, 0, ${tz}), fov=38)
+`;
+      return runBobRender(viewScript, {
+        size: `${tile}x${tile}`,
+        fast: true,
+        timeoutMs: 6500
+      });
+    })
+  );
+  const failed = renders.find((r) => !r.ok || !r.pngBuffer);
+  if (failed) {
+    return {
+      ok: false,
+      report: failed.report || "QA turnaround render failed",
+      pngBuffer: null,
+      pngBytes: 0,
+      elapsedMs: Date.now() - started,
+      angles: views.map((v) => v.label),
+      width: 0,
+      height: 0
+    };
+  }
+  const decoded = renders.map((r) => PNG.sync.read(r.pngBuffer));
+  const outW = includeSil ? tile * 4 : tile * 2;
+  const outH = tile * 2;
+  const sheet = new PNG({ width: outW, height: outH });
+  for (let i = 0; i < sheet.data.length; i += 4) {
+    sheet.data[i] = 28;
+    sheet.data[i + 1] = 32;
+    sheet.data[i + 2] = 40;
+    sheet.data[i + 3] = 255;
+  }
+  const offsets = [
+    [0, 0],
+    [tile, 0],
+    [0, tile],
+    [tile, tile]
+  ];
+  for (let i = 0; i < 4; i++) {
+    blitPng(sheet, decoded[i], offsets[i][0], offsets[i][1]);
+    if (includeSil) {
+      const sil = makeSilhouettePng(decoded[i]);
+      blitPng(sheet, sil, tile * 2 + offsets[i][0], offsets[i][1]);
+    }
+  }
+  const pngBuffer = PNG.sync.write(sheet);
+  return {
+    ok: true,
+    report: renders[0].report,
+    pngBuffer,
+    pngBytes: pngBuffer.length,
+    elapsedMs: Date.now() - started,
+    angles: views.map((v) => v.label),
+    width: outW,
+    height: outH
+  };
 }
 
 // server/cadToBob.ts
@@ -817,6 +933,54 @@ function createRemoteMcpServer(opts) {
       };
     }
   );
+  server.tool(
+    "bob_qa_sheet",
+    "Visual QA diagnostic sheet for 3D character & complex modeling: renders 4 fixed turnaround angles (Front 0\xB0, 3/4 45\xB0, Side 90\xB0, Back 180\xB0) in parallel and stitches them into ONE PNG (left 2x2 beauty + right 2x2 B&W silhouette masks) to catch silhouette, head/neck/back defects and clipping in a single token-efficient call.",
+    {
+      script: z.string().min(1).describe("Complete Bob .pipe 3D script (existing camera() is ignored for the 4 fixed turnaround angles)."),
+      title: z.string().optional().describe("Short model title."),
+      distance: z.number().min(0.3).max(80).optional().default(2.8).describe("Camera orbit radius in meters (default 2.8m, good for human-scale characters)."),
+      targetZ: z.number().optional().default(0.85).describe("Look-at Z height in meters (default 0.85m for character torso/head center)."),
+      camZ: z.number().optional().describe("Optional camera Z height in meters (defaults slightly above targetZ)."),
+      tileSize: z.number().int().min(128).max(384).optional().default(256).describe("Per-view tile size in pixels (default 256 -> 1024x512 combined sheet)."),
+      includeSilhouette: z.boolean().optional().default(true).describe("Include right-side 2x2 black-and-white silhouette masks for proportion & outline checks (default true).")
+    },
+    async ({ script, title, distance, targetZ, camZ, tileSize, includeSilhouette }) => {
+      const res = await runBobQaSheet(script, { distance, targetZ, camZ, tileSize, includeSilhouette });
+      const viewerUrl = buildViewerUrl(appOrigin, script, title || "bob-character-qa");
+      const content = [
+        {
+          type: "text",
+          text: JSON.stringify(
+            {
+              ok: res.ok,
+              uid: user.uid,
+              title: title || "bob-character-qa",
+              layout: includeSilhouette ? "Left 2x2: Front(0\xB0), 3/4(45\xB0), Side(90\xB0), Back(180\xB0) | Right 2x2: B&W Silhouette Masks" : "2x2: Front(0\xB0), 3/4(45\xB0), Side(90\xB0), Back(180\xB0)",
+              dimensions: `${res.width}x${res.height}`,
+              pngBytes: res.pngBytes,
+              elapsedMs: res.elapsedMs,
+              viewerUrl,
+              report: res.report
+            },
+            null,
+            2
+          )
+        }
+      ];
+      if (res.ok && res.pngBuffer) {
+        content.push({
+          type: "image",
+          data: res.pngBuffer.toString("base64"),
+          mimeType: "image/png"
+        });
+      }
+      return {
+        isError: !res.ok,
+        content
+      };
+    }
+  );
   return server;
 }
 export {
@@ -827,6 +991,7 @@ export {
   listBobExamples,
   readBobExample,
   runBobEval,
+  runBobQaSheet,
   runBobRender,
   runBobSpec
 };

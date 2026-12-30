@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { PNG } from 'pngjs';
 
 const DEFAULT_TIMEOUT_MS = 7500;
 let cachedBobBinaryPath: string | null = null;
@@ -378,4 +379,160 @@ export function buildViewerUrl(appOrigin: string, script: string, title?: string
   const hash = compressScriptToHash(script);
   const titleParam = title ? `?title=${encodeURIComponent(title)}` : '';
   return `${base}/${titleParam}#s=${hash}`;
+}
+
+export interface BobQaSheetResult {
+  ok: boolean;
+  report: string;
+  pngBuffer: Buffer | null;
+  pngBytes: number;
+  elapsedMs: number;
+  angles: string[];
+  width: number;
+  height: number;
+}
+
+function stripCameraAndRender(script: string): string {
+  return script
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*(camera|render)\s*\(/.test(line))
+    .join('\n');
+}
+
+function makeSilhouettePng(src: PNG, bgTol = 20): PNG {
+  const out = new PNG({ width: src.width, height: src.height });
+  // Sample top-left corner as background color
+  const bgR = src.data[0];
+  const bgG = src.data[1];
+  const bgB = src.data[2];
+  for (let i = 0; i < src.data.length; i += 4) {
+    const dr = src.data[i] - bgR;
+    const dg = src.data[i + 1] - bgG;
+    const db = src.data[i + 2] - bgB;
+    const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+    const val = dist > bgTol ? 255 : 0;
+    out.data[i] = val;
+    out.data[i + 1] = val;
+    out.data[i + 2] = val;
+    out.data[i + 3] = 255;
+  }
+  return out;
+}
+
+function blitPng(dst: PNG, src: PNG, dx: number, dy: number) {
+  for (let y = 0; y < src.height; y++) {
+    const ty = dy + y;
+    if (ty < 0 || ty >= dst.height) continue;
+    for (let x = 0; x < src.width; x++) {
+      const tx = dx + x;
+      if (tx < 0 || tx >= dst.width) continue;
+      const si = (y * src.width + x) * 4;
+      const di = (ty * dst.width + tx) * 4;
+      dst.data[di] = src.data[si];
+      dst.data[di + 1] = src.data[si + 1];
+      dst.data[di + 2] = src.data[si + 2];
+      dst.data[di + 3] = 255;
+    }
+  }
+}
+
+/**
+ * Renders 4 fixed orthographic-style turnaround angles (Front 0°, 3/4 45°, Side 90°, Back 180°)
+ * in parallel using Bob --fast and stitches them into ONE compact QA contact sheet PNG
+ * (optionally side-by-side with B&W silhouette masks for character/proportion verification).
+ */
+export async function runBobQaSheet(
+  script: string,
+  opts: {
+    distance?: number;
+    targetZ?: number;
+    camZ?: number;
+    tileSize?: number;
+    includeSilhouette?: boolean;
+  } = {}
+): Promise<BobQaSheetResult> {
+  const started = Date.now();
+  const tile = Math.min(Math.max(Math.round(opts.tileSize ?? 256), 128), 384);
+  const dist = Math.min(Math.max(opts.distance ?? 2.8, 0.3), 80);
+  const tz = opts.targetZ ?? 0.85;
+  const cz = opts.camZ ?? tz + dist * 0.18;
+  const includeSil = opts.includeSilhouette !== false;
+
+  const baseScript = stripCameraAndRender(script);
+  // 0° = Front (-Y), 45° = 3/4 (+X,-Y), 90° = Side (+X), 180° = Back (+Y)
+  const views = [
+    { label: 'Front (0°)', deg: 0 },
+    { label: '3/4 (45°)', deg: 45 },
+    { label: 'Side (90°)', deg: 90 },
+    { label: 'Back (180°)', deg: 180 },
+  ];
+
+  const renders = await Promise.all(
+    views.map((v) => {
+      const rad = (v.deg * Math.PI) / 180;
+      const ax = +(Math.sin(rad) * dist).toFixed(4);
+      const ay = +(-Math.cos(rad) * dist).toFixed(4);
+      const az = +cz.toFixed(4);
+      const viewScript = `${baseScript}\ncamera((${ax}, ${ay}, ${az}), (0, 0, ${tz}), fov=38)\n`;
+      return runBobRender(viewScript, {
+        size: `${tile}x${tile}`,
+        fast: true,
+        timeoutMs: 6500,
+      });
+    })
+  );
+
+  const failed = renders.find((r) => !r.ok || !r.pngBuffer);
+  if (failed) {
+    return {
+      ok: false,
+      report: failed.report || 'QA turnaround render failed',
+      pngBuffer: null,
+      pngBytes: 0,
+      elapsedMs: Date.now() - started,
+      angles: views.map((v) => v.label),
+      width: 0,
+      height: 0,
+    };
+  }
+
+  const decoded = renders.map((r) => PNG.sync.read(r.pngBuffer!));
+  const outW = includeSil ? tile * 4 : tile * 2;
+  const outH = tile * 2;
+  const sheet = new PNG({ width: outW, height: outH });
+
+  // Fill subtle divider background
+  for (let i = 0; i < sheet.data.length; i += 4) {
+    sheet.data[i] = 28;
+    sheet.data[i + 1] = 32;
+    sheet.data[i + 2] = 40;
+    sheet.data[i + 3] = 255;
+  }
+
+  // Left 2x2: Beauty turnaround (Front, 3/4, Side, Back)
+  const offsets = [
+    [0, 0],
+    [tile, 0],
+    [0, tile],
+    [tile, tile],
+  ];
+  for (let i = 0; i < 4; i++) {
+    blitPng(sheet, decoded[i], offsets[i][0], offsets[i][1]);
+    if (includeSil) {
+      const sil = makeSilhouettePng(decoded[i]);
+      blitPng(sheet, sil, tile * 2 + offsets[i][0], offsets[i][1]);
+    }
+  }
+
+  const pngBuffer = PNG.sync.write(sheet);
+  return {
+    ok: true,
+    report: renders[0].report,
+    pngBuffer,
+    pngBytes: pngBuffer.length,
+    elapsedMs: Date.now() - started,
+    angles: views.map((v) => v.label),
+    width: outW,
+    height: outH,
+  };
 }
